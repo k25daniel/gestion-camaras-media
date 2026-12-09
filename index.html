@@ -2194,9 +2194,22 @@
                     </div>
 
                     <div class="relative">
-                        <select id="regCam${i}_asig" class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl p-2.5 text-xs text-white outline-none cursor-pointer transition">
+                        <select id="regCam${i}_asig" onchange="sincronizarPanelCapacitadorCamara(${i})" class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl p-2.5 text-xs text-white outline-none cursor-pointer transition">
                             <option value="">-- Sin Asignar --</option>
                             <option value="[Cámara Fija]">📷 [Cámara Fija / Estática]</option>
+                        </select>
+                    </div>
+
+                    <!-- Selector inline de Capacitador (visible automáticamente si el operador está en capacitación) -->
+                    <div id="camCapacitadorWrap${i}" class="hidden bg-amber-500/10 border border-amber-500/25 rounded-xl p-2 space-y-1">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[10px] font-semibold text-amber-300 flex items-center">
+                                <i class="fas fa-graduation-cap mr-1"></i> En Capacitación · Capacitador:
+                            </span>
+                        </div>
+                        <select id="regCam${i}_cap" onchange="actualizarCapacitadorDesdeCamara(${i}, this.value)"
+                            class="w-full bg-[#111319] border border-amber-500/30 focus:border-amber-400 rounded-lg px-2 py-1.5 text-xs text-white outline-none">
+                            <option value="">-- Seleccionar capacitador --</option>
                         </select>
                     </div>
 
@@ -2352,11 +2365,75 @@
             } catch (e) {}
         }
 
+        function obtenerMiembroPorNombre(nombre) {
+            if (!nombre || !appData || !Array.isArray(appData.miembros)) return null;
+            let target = nombre.trim().toLowerCase();
+            return appData.miembros.find(x => (x.id || '').trim().toLowerCase() === target) || null;
+        }
+
+        function construirOpcionesCapacitadoresHtml(valorActual = '') {
+            let capacitadoresList = (appData && Array.isArray(appData.miembros))
+                ? appData.miembros.filter(m => m.esCapacitador)
+                : [];
+            let html = '<option value="">-- Seleccionar capacitador --</option>';
+            let esRegistrado = capacitadoresList.some(cap => cap.id === valorActual);
+
+            capacitadoresList.forEach(cap => {
+                let sel = valorActual === cap.id ? 'selected' : '';
+                html += `<option value="${cap.id}" ${sel}>${cap.id}</option>`;
+            });
+            if (valorActual && !esRegistrado) {
+                html += `<option value="${valorActual}" selected>${valorActual} (Personalizado)</option>`;
+            }
+            html += `<option value="__ver_mas__">➕ Otro capacitador (Ver más)...</option>`;
+            return html;
+        }
+
+        function sincronizarPanelCapacitadorCamara(num) {
+            let wrap = document.getElementById(`camCapacitadorWrap${num}`);
+            let selCap = document.getElementById(`regCam${num}_cap`);
+            let selAsig = document.getElementById(`regCam${num}_asig`);
+            if (!wrap || !selCap || !selAsig) return;
+
+            let nombre = (selAsig.value || '').trim();
+            if (!nombre || nombre === '[Cámara Fija]') {
+                wrap.classList.add('hidden');
+                return;
+            }
+
+            let mObj = obtenerMiembroPorNombre(nombre);
+            let asistente = asistentesHoy.find(x => (x.nombre || '').toLowerCase() === nombre.toLowerCase());
+            let esCap = Boolean((mObj && mObj.enCapacitacion) || (asistente && asistente.capacitador));
+
+            if (esCap) {
+                let capActual = asistente ? (asistente.capacitador || '') : '';
+                selCap.innerHTML = construirOpcionesCapacitadoresHtml(capActual);
+                wrap.classList.remove('hidden');
+            } else {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function sincronizarTodosLosPanelesCapacitador() {
+            for (let i = 1; i <= 6; i++) {
+                sincronizarPanelCapacitadorCamara(i);
+            }
+        }
+
+        function actualizarCapacitadorDesdeCamara(num, valorCapacitador) {
+            let selAsig = document.getElementById(`regCam${num}_asig`);
+            let nombre = selAsig ? selAsig.value.trim() : '';
+            if (!nombre || nombre === '[Cámara Fija]') return;
+            actualizarCapacitadorAsistente(nombre, valorCapacitador);
+            actualizarChecklistServicio();
+        }
+
         function actualizarChecklistServicio() {
             let box = document.getElementById('checklistPreGuardar');
             if (!box) return;
 
             let pendientes = [];
+            let sugerenciasCap = [];
             let fechaVal = (document.getElementById('regFecha')?.value || '').trim();
             let realizadorVal = (document.getElementById('regRealizador')?.value || '').trim();
             let switcherVal = (document.getElementById('regSwitcher')?.value || '').trim();
@@ -2385,10 +2462,18 @@
                     if (!ka) pendientes.push({ label: `Kelvin (A) CAM ${i}`, target: `regCam${i}_ka` });
                     if (!fb) pendientes.push({ label: `F (B) CAM ${i}`, target: `regCam${i}_fb` });
                     if (!kb) pendientes.push({ label: `Kelvin (B) CAM ${i}`, target: `regCam${i}_kb` });
+
+                    if (asig && asig !== '[Cámara Fija]') {
+                        let mObj = obtenerMiembroPorNombre(asig);
+                        let asist = asistentesHoy.find(x => (x.nombre || '').toLowerCase() === asig.toLowerCase());
+                        if (mObj && mObj.enCapacitacion && (!asist || !asist.capacitador)) {
+                            sugerenciasCap.push({ label: `Capacitador de ${asig} (CAM ${i})`, target: `regCam${i}_cap` });
+                        }
+                    }
                 }
             }
 
-            if (pendientes.length === 0) {
+            if (pendientes.length === 0 && sugerenciasCap.length === 0) {
                 box.className = 'rounded-xl p-3 border border-emerald-500/30 bg-emerald-500/10 text-xs flex items-center justify-between gap-2';
                 box.innerHTML = `
                     <div class="flex items-center space-x-2 text-emerald-300 font-semibold">
@@ -2397,9 +2482,22 @@
                     </div>
                     <span class="text-[10px] font-mono text-emerald-400/80 hidden sm:inline">✓ Validado</span>
                 `;
+            } else if (pendientes.length === 0 && sugerenciasCap.length > 0) {
+                let chipsCap = sugerenciasCap.map(p =>
+                    `<button type="button" onclick="irACampoServicio('${p.target}')" class="px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 text-[10px] font-medium transition active:scale-95"><i class="fas fa-graduation-cap mr-1"></i>${p.label}</button>`
+                ).join('');
+                box.className = 'rounded-xl p-3 border border-emerald-500/30 bg-emerald-500/10 text-xs space-y-2';
+                box.innerHTML = `
+                    <div class="flex items-center space-x-2 text-emerald-300 font-semibold">
+                        <i class="fas fa-circle-check text-emerald-400"></i>
+                        <span>Listo para guardar (${activas.length} cámaras) · Opcional asignar capacitador:</span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${chipsCap}</div>
+                `;
             } else {
-                let visibles = pendientes.slice(0, 5);
-                let restantes = pendientes.length - visibles.length;
+                let todosChips = [...pendientes, ...sugerenciasCap];
+                let visibles = todosChips.slice(0, 5);
+                let restantes = todosChips.length - visibles.length;
                 let chips = visibles.map(p =>
                     `<button type="button" onclick="irACampoServicio('${p.target}')" class="px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 text-[10px] font-medium transition active:scale-95">${p.label}</button>`
                 ).join('');
@@ -2800,18 +2898,26 @@
                                     let cam = s[`cam${i}`];
                                     if (!cam || !cam.asig) return '';
                                     let esMiCam = userName && cam.asig.toLowerCase() === userName;
-                                    let tagCapDashboard = cam.esCapacitacion ? '<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/25 px-1.5 py-0.5 rounded-full font-medium ml-1">Capacitación</span>' : '';
-                                    let infoCapacitador = cam.capacitador ? `<div class="text-[10px] text-zinc-400 mt-0.5"><i class="fas fa-graduation-cap mr-1 text-zinc-500"></i>Capacitador: ${cam.capacitador}</div>` : '';
+                                    let tieneCapInfo = Boolean(cam.esCapacitacion || cam.capacitador);
+                                    let bloqueCapacitacion = tieneCapInfo ? `
+                                        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
+                                            ${cam.esCapacitacion ? '<span class="inline-flex items-center text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap"><i class="fas fa-bolt mr-1 text-[9px]"></i>Capacitación</span>' : ''}
+                                            ${cam.capacitador
+                                                ? `<span class="inline-flex items-center text-[10px] text-zinc-200 bg-white/[0.05] border border-white/[0.08] px-2 py-0.5 rounded-full"><i class="fas fa-graduation-cap mr-1 text-amber-400 text-[9px]"></i><span class="text-zinc-400 mr-1">Cap:</span>${cam.capacitador}</span>`
+                                                : (cam.esCapacitacion ? '<span class="text-[10px] text-amber-300/70 italic">Sin capacitador asignado</span>' : '')
+                                            }
+                                        </div>
+                                    ` : '';
                                     return `
-                                    <div class="bg-[#161822]/90 p-3 rounded-xl border ${esMiCam ? 'border-emerald-500/45 ring-1 ring-emerald-500/20' : 'border-white/[0.06]'} space-y-2 hover:border-indigo-500/30 transition-all shadow-sm">
-                                        <div class="flex justify-between items-center border-b border-white/[0.04] pb-1.5">
-                                            <div class="flex items-center space-x-1.5">
+                                    <div class="bg-[#161822]/90 p-3 rounded-xl border ${esMiCam ? 'border-emerald-500/45 ring-1 ring-emerald-500/20' : (cam.esCapacitacion ? 'border-amber-500/25' : 'border-white/[0.06]')} space-y-2 hover:border-indigo-500/30 transition-all shadow-sm">
+                                        <div class="flex justify-between items-center gap-2 border-b border-white/[0.04] pb-1.5">
+                                            <div class="flex items-center space-x-1.5 flex-shrink-0">
                                                 <span class="text-[10px] font-mono font-bold ${esMiCam ? 'text-emerald-400' : 'text-indigo-400'} uppercase tracking-wider">CAM ${i}</span>
                                                 ${cam.iso ? `<span class="text-[9px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-semibold">ISO ${cam.iso}</span>` : ''}
                                             </div>
-                                            <span class="text-xs font-semibold text-white truncate max-w-[130px]">${cam.asig} ${tagCapDashboard}</span>
+                                            <span class="text-xs font-semibold text-white truncate min-w-0 text-right" title="${cam.asig}">${cam.asig}</span>
                                         </div>
-                                        ${infoCapacitador}
+                                        ${bloqueCapacitacion}
                                         <div class="flex justify-between text-[10px] font-mono text-zinc-400 pt-0.5">
                                             <div><span class="text-zinc-500">PreA:</span> ${cam.f_a || '-'} / ${cam.k_a ? cam.k_a + 'K' : '-'}</div>
                                             <div><span class="text-zinc-500">PreB:</span> ${cam.f_b || '-'} / ${cam.k_b ? cam.k_b + 'K' : '-'}</div>
@@ -3319,24 +3425,11 @@
                 htmlPills = '<div class="col-span-full py-2 text-xs text-zinc-500 italic">No hay camarógrafos agregados aún para este servicio.</div>';
             } else {
                 asistentesHoy.forEach(item => {
-                    let mObj = appData.miembros.find(x => x.id === item.nombre);
-                    let esCap = mObj && mObj.enCapacitacion;
+                    let mObj = obtenerMiembroPorNombre(item.nombre);
+                    let esCap = Boolean((mObj && mObj.enCapacitacion) || item.capacitador);
                     let borderStyle = esCap ? 'border border-amber-500/30 bg-amber-950/20 text-amber-200' : 'bg-[#161822] text-white border border-white/[0.08]';
 
-                    let capacitadoresList = appData.miembros.filter(m => m.esCapacitador);
-                    let optionsCapacitadores = '<option value="">-- Seleccionar capacitador --</option>';
-                    let esCapacitadorRegistrado = capacitadoresList.some(cap => cap.id === item.capacitador);
-
-                    capacitadoresList.forEach(cap => {
-                        let sel = item.capacitador === cap.id ? 'selected' : '';
-                        optionsCapacitadores += `<option value="${cap.id}" ${sel}>${cap.id}</option>`;
-                    });
-
-                    if (item.capacitador && !esCapacitadorRegistrado) {
-                        optionsCapacitadores += `<option value="${item.capacitador}" selected>${item.capacitador} (Personalizado)</option>`;
-                    }
-
-                    optionsCapacitadores += `<option value="__ver_mas__">➕ Otro capacitador (Ver más)...</option>`;
+                    let optionsCapacitadores = construirOpcionesCapacitadoresHtml(item.capacitador || '');
 
                     let seccionCapacitador = esCap ? `
                     <div class="mt-2 pt-2 border-t border-amber-500/20 flex items-center space-x-2">
@@ -3349,9 +3442,12 @@
 
                     htmlPills += `
                     <div class="${borderStyle} text-xs p-2.5 rounded-xl flex flex-col justify-between transition">
-                        <div class="flex justify-between items-center">
-                            <span class="font-semibold truncate pr-1">${item.nombre} ${esCap ? '<span class="text-[9px] text-amber-400 font-mono">(Capacitación)</span>' : ''}</span>
-                            <button onclick="removerAsistenteHoy('${item.nombre.replace(/'/g, "\\'")}')" class="text-zinc-400 hover:text-white p-1 transition" title="Remover"><i class="fas fa-times text-xs"></i></button>
+                        <div class="flex justify-between items-center gap-1">
+                            <span class="font-semibold truncate">${item.nombre}</span>
+                            <div class="flex items-center gap-1 flex-shrink-0">
+                                ${esCap ? '<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-1.5 py-0.5 rounded-full font-mono">Capacitación</span>' : ''}
+                                <button onclick="removerAsistenteHoy('${item.nombre.replace(/'/g, "\\'")}')" class="text-zinc-400 hover:text-white p-1 transition" title="Remover"><i class="fas fa-times text-xs"></i></button>
+                            </div>
                         </div>
                         ${seccionCapacitador}
                     </div>
@@ -3369,6 +3465,7 @@
                 select.innerHTML = htmlOptions;
                 if (asistentesHoy.some(x => x.nombre === valorActual) || valorActual === '[Cámara Fija]') select.value = valorActual;
             }
+            sincronizarTodosLosPanelesCapacitador();
         }
 
         function sugerirRotacion() {
@@ -3429,6 +3526,7 @@
                 document.getElementById(`regCam${num}_asig`).value = asignaciones[c] || "";
             });
 
+            sincronizarTodosLosPanelesCapacitador();
             actualizarChecklistServicio();
             showToast("¡Rotación inteligente aplicada con éxito!", "success");
         }
@@ -3622,8 +3720,8 @@
                 let estaActiva = document.getElementById(`chkActiva${i}`).checked;
                 if (estaActiva) {
                     let nombreCam = document.getElementById(`regCam${i}_asig`).value;
-                    let objAsistente = asistentesHoy.find(x => x.nombre === nombreCam);
-                    let mObj = appData.miembros.find(x => x.id === nombreCam);
+                    let objAsistente = asistentesHoy.find(x => (x.nombre || '').toLowerCase() === (nombreCam || '').toLowerCase());
+                    let mObj = obtenerMiembroPorNombre(nombreCam);
 
                     payloadData[`cam${i}`] = {
                         asig: nombreCam,
@@ -3632,8 +3730,8 @@
                         k_a: document.getElementById(`regCam${i}_ka`).value.trim(),
                         f_b: document.getElementById(`regCam${i}_fb`).value.trim(),
                         k_b: document.getElementById(`regCam${i}_kb`).value.trim(),
-                        esCapacitacion: mObj ? mObj.enCapacitacion : false,
-                        capacitador: objAsistente ? objAsistente.capacitador : ''
+                        esCapacitacion: mObj ? Boolean(mObj.enCapacitacion) : false,
+                        capacitador: objAsistente ? (objAsistente.capacitador || '') : ''
                     };
                 } else {
                     payloadData[`cam${i}`] = { asig: '', iso: '', f_a: '', k_a: '', f_b: '', k_b: '', esCapacitacion: false, capacitador: '' };
@@ -3712,6 +3810,7 @@
 
             document.getElementById('formServiceTitle').innerHTML = '<i class="fas fa-pen-to-square text-indigo-400 mr-2 text-sm"></i> Editar Servicio';
             document.getElementById('btnCancelEditService').classList.remove('hidden');
+            sincronizarTodosLosPanelesCapacitador();
             actualizarChecklistServicio();
             switchTab('registro');
         }
