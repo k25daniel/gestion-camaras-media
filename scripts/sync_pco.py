@@ -4,19 +4,19 @@ Script de sincronización automática entre Planning Center Online (PCO) Service
 y Google Cloud Firestore para Gestión de Cámaras Media.
 
 Sincroniza:
-1. Todos los miembros de los equipos de Media (Servicio Jueves, Ayuno, Servicio Finde, LINK, KZN)
-   a la colección 'miembros' en Firestore.
-2. Los planes futuros y sus programaciones (directores, switchers, camarógrafos)
-   a la colección 'pco_planes' en Firestore.
+- Los planes vigentes y futuros (incluyendo el servicio de hoy / fin de semana en curso)
+  y sus programaciones (directores, switchers, camarógrafos) a la colección 'pco_planes'.
+- Elimina automáticamente los planes vencidos de semanas/meses pasados de 'pco_planes'.
 """
 
 import os
 import sys
 import base64
 import json
-import re
+import datetime
 import urllib.request
 import urllib.error
+import urllib.parse
 
 # Cargar variables desde archivo .env si existe
 if os.path.exists(".env"):
@@ -53,10 +53,21 @@ if not APP_ID or not SECRET:
 FIRESTORE_URL = f"https://firestore.googleapis.com/v1/projects/{PROJECT_ID}/databases/(default)/documents"
 auth_header = "Basic " + base64.b64encode(f"{APP_ID}:{SECRET}".encode()).decode()
 
+DIRECTOR_KEYWORDS = [
+    "realizador",
+    "switcher",
+    "dirección de cámaras",
+    "direccion de camaras",
+    "director de cámaras",
+    "director de camaras",
+]
+
+
 def pco_get(url):
     req = urllib.request.Request(url, headers={
         "Authorization": auth_header,
-        "User-Agent": "GestionCamarasMedia/1.0"
+        "User-Agent": "GestionCamarasMedia/2.0",
+        "Accept": "application/json",
     })
     try:
         with urllib.request.urlopen(req) as resp:
@@ -68,107 +79,105 @@ def pco_get(url):
         print(f"Error al consultar {url}: {e}")
         return None
 
-def firestore_patch(collection, doc_id, fields):
-    url = f"{FIRESTORE_URL}/{collection}/{doc_id}"
-    data = json.dumps({"fields": fields}).encode('utf-8')
-    req = urllib.request.Request(url, data=data, headers={"Content-Type": "application/json"}, method="PATCH")
-    try:
+
+def firestore_list_ids(collection):
+    ids = []
+    page_token = ""
+    while True:
+        token_param = f"&pageToken={urllib.parse.quote(page_token)}" if page_token else ""
+        url = f"{FIRESTORE_URL}/{collection}?pageSize=300{token_param}"
+        req = urllib.request.Request(url)
         with urllib.request.urlopen(req) as resp:
-            return True
-    except Exception as e:
-        print(f"Error escribiendo en Firestore ({collection}/{doc_id}): {e}")
-        return False
+            data = json.loads(resp.read().decode())
+        for doc in data.get("documents", []):
+            name = doc.get("name", "")
+            doc_id = name.split("/")[-1] if "/" in name else ""
+            if doc_id:
+                ids.append(doc_id)
+        page_token = data.get("nextPageToken", "")
+        if not page_token:
+            break
+    return ids
 
-def sync_miembros():
-    print("\n--- Sincronizando Miembros de Equipos de Media ---")
-    teams_data = pco_get("https://api.planningcenteronline.com/services/v2/teams?per_page=100")
-    if not teams_data or "data" not in teams_data:
-        print("No se pudieron obtener equipos.")
-        return 0
 
-    media_keywords = ["media", "camara", "cámara", "link", "jueves", "finde", "kzn", "ayuno"]
-    known_media_team_ids = {"2982202", "3047884", "3075184", "4496712"}
-    teams_a_sincronizar = []
-    for t in teams_data["data"]:
-        nom = (t.get("attributes", {}).get("name") or "").lower()
-        t_id = str(t.get("id"))
-        if t_id in known_media_team_ids or any(kw in nom for kw in media_keywords):
-            teams_a_sincronizar.append(t)
+def firestore_commit_planes(planes, expired_ids):
+    doc_prefix = f"projects/{PROJECT_ID}/databases/(default)/documents/pco_planes"
+    writes = []
 
-    if not teams_a_sincronizar:
-        teams_a_sincronizar = teams_data["data"]
-
-    miembros_sincronizados = 0
-    personas_vistas = set()
-
-    for team in teams_a_sincronizar:
-        t_id = team["id"]
-        t_nom = team.get("attributes", {}).get("name") or t_id
-        people_data = pco_get(f"https://api.planningcenteronline.com/services/v2/teams/{t_id}/people?per_page=100")
-        if not people_data or "data" not in people_data:
-            continue
-
-        for p in people_data["data"]:
-            attrs = p.get("attributes", {})
-            first_name = (attrs.get("first_name") or "").strip()
-            last_name = (attrs.get("last_name") or "").strip()
-            full_name = f"{first_name} {last_name}".strip()
-            if not full_name:
-                continue
-
-            unique_key = full_name.lower()
-            if unique_key in personas_vistas:
-                continue
-            personas_vistas.add(unique_key)
-
-            doc_id = re.sub(r'[^a-zA-Z0-9_-]', '_', unique_key)
-            fields = {
-                "id": {"stringValue": full_name},
-                "nombre": {"stringValue": first_name},
-                "apellidos": {"stringValue": last_name},
-                "esDirector": {"booleanValue": False},
-                "esCapacitador": {"booleanValue": False},
-                "esCamarografo": {"booleanValue": True},
-                "enCapacitacion": {"booleanValue": False},
-                "planningCenterId": {"stringValue": str(p["id"])},
-                "equipoPco": {"stringValue": str(t_nom)}
+    for p in planes:
+        writes.append({
+            "update": {
+                "name": f"{doc_prefix}/{p['planId']}",
+                "fields": {
+                    "planId": {"stringValue": str(p["planId"])},
+                    "serviceTypeId": {"stringValue": str(p["serviceTypeId"])},
+                    "serviceName": {"stringValue": str(p["serviceName"])},
+                    "dates": {"stringValue": str(p["dates"])},
+                    "sortDate": {"stringValue": str(p["sortDate"])},
+                    "title": {"stringValue": str(p["title"])},
+                    "totalCamaras": {"integerValue": str(p["totalCamaras"])},
+                    "camarografosJson": {"stringValue": p["camarografosJson"]},
+                    "directoresJson": {"stringValue": p["directoresJson"]},
+                    "syncedAt": {"stringValue": str(p["syncedAt"])},
+                },
             }
-            if firestore_patch("miembros", doc_id, fields):
-                miembros_sincronizados += 1
+        })
 
-    print(f"✓ {miembros_sincronizados} miembros sincronizados en Firestore.")
-    return miembros_sincronizados
+    for doc_id in expired_ids:
+        writes.append({
+            "delete": f"{doc_prefix}/{doc_id}"
+        })
+
+    if not writes:
+        return True
+
+    url = f"{FIRESTORE_URL}:commit"
+    payload = json.dumps({"writes": writes}).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=payload,
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req) as resp:
+        resp.read()
+    return True
+
 
 def sync_pco():
     print("=== Iniciando sincronización Planning Center Services -> Firestore ===")
+    after_date = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=2)).strftime("%Y-%m-%d")
+    synced_at = datetime.datetime.now(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
 
-    # 1. Sincronizar Planes y Programaciones (directores, switchers, camarógrafos asignados)
-    # NOTA: sync_miembros() está desactivado para evitar importar voluntarios de otros departamentos
-    # o crear registros duplicados tipo slug en Firestore.
-    print("\n--- Sincronizando Planes y Asignaciones ---")
+    print(f"\n--- Sincronizando Planes y Asignaciones (desde {after_date}) ---")
     service_types_data = pco_get("https://api.planningcenteronline.com/services/v2/service_types?per_page=100")
     if not service_types_data or "data" not in service_types_data:
         print("No se pudieron obtener Service Types.")
-        return
+        sys.exit(1)
 
     st_map = {}
     for st in service_types_data["data"]:
-        name = st["attributes"]["name"]
-        st_map[st["id"]] = name
+        st_map[st["id"]] = st["attributes"]["name"]
 
-    total_planes = 0
+    planes_procesados = []
     for st_id, st_name in st_map.items():
-        plans_data = pco_get(f"https://api.planningcenteronline.com/services/v2/service_types/{st_id}/plans?filter=future&per_page=10")
+        plans_data = pco_get(
+            f"https://api.planningcenteronline.com/services/v2/service_types/{st_id}/plans"
+            f"?filter=after&after={after_date}&order=sort_date&per_page=6"
+        )
         if not plans_data or "data" not in plans_data:
             continue
 
         for plan in plans_data["data"]:
-            plan_id = plan["id"]
-            plan_attrs = plan["attributes"]
-            dates = plan_attrs.get("dates", "")
+            plan_id = str(plan["id"])
+            plan_attrs = plan.get("attributes", {})
+            dates = plan_attrs.get("dates") or ""
+            sort_date = plan_attrs.get("sort_date") or ""
             title = plan_attrs.get("title") or ""
 
-            sched_data = pco_get(f"https://api.planningcenteronline.com/services/v2/service_types/{st_id}/plans/{plan_id}/team_members?per_page=100")
+            sched_data = pco_get(
+                f"https://api.planningcenteronline.com/services/v2/service_types/{st_id}/plans/{plan_id}/team_members?per_page=100"
+            )
 
             camarografos = []
             directores = []
@@ -176,37 +185,52 @@ def sync_pco():
             if sched_data and "data" in sched_data:
                 for tm in sched_data["data"]:
                     t_attrs = tm.get("attributes", {})
-                    pos = (t_attrs.get("team_position_name") or "").lower()
-                    name = t_attrs.get("name") or ""
+                    raw_pos = (t_attrs.get("team_position_name") or "").strip()
+                    pos = raw_pos.lower()
+                    name = (t_attrs.get("name") or "").strip()
                     status = t_attrs.get("status") or "U"
 
                     if not name:
                         continue
 
-                    # Directores / Realizadores / Switchers
-                    if any(kw in pos for kw in ["realizador", "switcher", "dirección de cámaras", "direccion de camaras", "director de cámaras", "director de camaras"]):
-                        directores.append({"name": name, "position": t_attrs.get("team_position_name"), "status": status})
+                    if any(kw in pos for kw in DIRECTOR_KEYWORDS):
+                        directores.append({"name": name, "position": raw_pos, "status": status})
+                    elif (
+                        pos in ["cámaras", "camaras"]
+                        or pos.startswith("cámara")
+                        or pos.startswith("camara")
+                        or "camarografo" in pos
+                        or "camarógrafo" in pos
+                    ):
+                        camarografos.append({"name": name, "position": raw_pos, "status": status})
 
-                    # Camarógrafos
-                    elif pos in ["cámaras", "camaras"] or pos.startswith("cámara") or pos.startswith("camara") or "camarografo" in pos or "camarógrafo" in pos:
-                        camarografos.append({"name": name, "position": t_attrs.get("team_position_name"), "status": status})
+            planes_procesados.append({
+                "planId": plan_id,
+                "serviceTypeId": str(st_id),
+                "serviceName": str(st_name),
+                "dates": str(dates),
+                "sortDate": str(sort_date),
+                "title": str(title),
+                "totalCamaras": len(camarografos),
+                "camarografosJson": json.dumps(camarografos, ensure_ascii=False),
+                "directoresJson": json.dumps(directores, ensure_ascii=False),
+                "syncedAt": synced_at,
+            })
+            print(f"✓ Plan {st_name} ({dates}): {len(camarografos)} cámaras, {len(directores)} directores")
 
-            plan_fields = {
-                "planId": {"stringValue": str(plan_id)},
-                "serviceTypeId": {"stringValue": str(st_id)},
-                "serviceName": {"stringValue": str(st_name)},
-                "dates": {"stringValue": str(dates)},
-                "title": {"stringValue": str(title)},
-                "totalCamaras": {"integerValue": str(len(camarografos))},
-                "camarografosJson": {"stringValue": json.dumps(camarografos, ensure_ascii=False)},
-                "directoresJson": {"stringValue": json.dumps(directores, ensure_ascii=False)}
-            }
+    active_ids = {p["planId"] for p in planes_procesados}
+    expired_ids = []
+    if active_ids:
+        existing_ids = firestore_list_ids("pco_planes")
+        expired_ids = [doc_id for doc_id in existing_ids if doc_id not in active_ids]
 
-            if firestore_patch("pco_planes", plan_id, plan_fields):
-                total_planes += 1
-                print(f"✓ Plan {st_name} ({dates}): {len(camarografos)} cámaras, {len(directores)} directores")
+    firestore_commit_planes(planes_procesados, expired_ids)
 
-    print(f"\n✓ Proceso finalizado: {total_planes} planes sincronizados exitosamente en Firestore.")
+    print(
+        f"\n✓ Proceso finalizado: {len(planes_procesados)} planes sincronizados "
+        f"y {len(expired_ids)} planes vencidos eliminados de Firestore."
+    )
+
 
 if __name__ == "__main__":
     sync_pco()

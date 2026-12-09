@@ -1,8 +1,6 @@
 # Gestión Cámaras Media
 
-Sistema web de gestión, planificación de camarógrafos y control de ISOs de cámaras para los servicios de PAS Media, con sincronización de **Planning Center Online (PCO) Services**.
-
-Todo el proyecto se encuentra y ejecuta 100% en GitHub y Firebase, sin necesidad de herramientas externas como Google Apps Script.
+Sistema web de gestión, planificación de camarógrafos y control de ISOs de cámaras para los servicios de PAS Media, con sincronización directa de **Planning Center Online (PCO) Services**.
 
 ---
 
@@ -11,47 +9,39 @@ Todo el proyecto se encuentra y ejecuta 100% en GitHub y Firebase, sin necesidad
 La aplicación utiliza tus **Personal Access Tokens** oficiales de Planning Center:
 👉 [https://api.planningcenteronline.com/personal_access_tokens](https://api.planningcenteronline.com/personal_access_tokens)
 
-Obtendrás:
-- **Application ID**
-- **Secret**
+### Opción 1 (Recomendada): Cloudflare Worker gratuito (1 clic, ~2 segundos)
+Permite sincronizar en vivo desde GitHub Pages al presionar **Importar de Plan (Services)** o **Actualizar desde Services**, manteniendo las credenciales protegidas como **Secrets** fuera del repositorio público y limpiando automáticamente los planes vencidos:
 
----
-
-### Opción 1: GitHub Actions (Automático en la nube con 1 Clic)
-La sincronización se ejecuta directamente en la infraestructura de GitHub hacia Firestore, sin problemas de CORS ni navegadores:
-
-1. Ve a la pestaña **Actions** en tu repositorio de GitHub:
-   👉 [Ejecutar Flujo de Sincronización en GitHub Actions](https://github.com/k25daniel/gestion-camaras-media/actions/workflows/pco-sync.yml)
-2. Presiona el botón **Run workflow**.
-3. Opcionalmente puedes ingresar tu **Application ID** y **Secret** en el formulario, o guardarlos de forma permanente en **Settings** → **Secrets and variables** → **Actions** (`PCO_APP_ID` y `PCO_SECRET`).
-4. El flujo descargará automáticamente:
-   - Los miembros de todos los equipos de Media (Servicio Finde, LINK, KZN, Servicio Jueves).
-   - Todos los planes futuros y sus camarógrafos/directores asignados.
-   - Los guardará en Firebase Firestore en segundos.
-
+1. Entra a [https://dash.cloudflare.com](https://dash.cloudflare.com) → **Workers & Pages** → **Create** → **Create Worker**.
+2. Nómbralo (ej. `pasmedia-pco-sync`) y haz clic en **Deploy**.
+3. Abre **Edit code**, pega el contenido de [`cloudflare-worker.js`](./cloudflare-worker.js) y presiona **Deploy**.
+4. Ve a **Settings → Variables and Secrets → Add** y crea dos **Secrets**:
+   - `PCO_APP_ID`: tu Application ID de Planning Center.
+   - `PCO_SECRET`: tu Secret de Planning Center.
+5. Copia la URL del Worker (`https://pasmedia-pco-sync.<tu-usuario>.workers.dev`), abre la app como **Admin**, haz clic en **Importar de Plan (Services)** (o en el ícono de engranaje `⚙️`), pega la URL y presiona **Probar y Guardar**.
 
 ---
 
 ### Opción 2: Servidor Local en PC
-Para trabajar localmente en tu computadora:
-
+Coloca tus credenciales en `.env` (ignorado por Git):
+```env
+PCO_APP_ID=tu_application_id
+PCO_SECRET=tu_secret
+FIREBASE_PROJECT_ID=gestion-decamaras
+```
+E inicia el servidor local:
 ```bash
-# Iniciar servidor con proxy PCO integrado
 npm start
 ```
-
-Abre en tu navegador:
-```
-http://localhost:3000
-```
-Desde la interfaz web presiona **Sincronizar Planning Center**, escribe tu Application ID y Secret, y el proxy local enrutará las peticiones en vivo sin ningún bloqueo.
+Abre `http://localhost:3000` y presiona **Importar de Plan (Services)**; el servidor usará `/api/sync-pco` directamente.
 
 ---
 
-### Opción 3: Sincronización Directa por Terminal
+### Opción 3: Sincronización Manual por Terminal o GitHub Actions
 ```bash
-python3 scripts/sync_pco.py <TU_APPLICATION_ID> <TU_SECRET>
+python3 scripts/sync_pco.py
 ```
+(Lee `.env` automáticamente, o acepta `python3 scripts/sync_pco.py <APP_ID> <SECRET>`.)
 
 ---
 

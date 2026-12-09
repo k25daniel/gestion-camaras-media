@@ -398,11 +398,18 @@
                     </div>
 
                     <div class="flex items-center space-x-2 w-full sm:w-auto justify-between sm:justify-end flex-wrap gap-2">
-                        <button type="button" id="btnImportarPlanHeader" onclick="importarPlanServicesDirecto(this)"
-                            class="hidden bg-[#1e1b4b] hover:bg-[#312e81] active:scale-95 text-indigo-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-indigo-500/30 flex items-center shadow-sm"
-                            title="Importar automáticamente planes y camarógrafos desde Planning Center">
-                            <i class="fas fa-file-import mr-1.5 text-[11px] text-indigo-400"></i> Importar de Plan (Services)
-                        </button>
+                        <div class="flex items-center space-x-1">
+                            <button type="button" id="btnImportarPlanHeader" onclick="importarPlanServicesDirecto(this)"
+                                class="hidden bg-[#1e1b4b] hover:bg-[#312e81] active:scale-95 text-indigo-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-indigo-500/30 flex items-center shadow-sm"
+                                title="Importar automáticamente planes y camarógrafos desde Planning Center">
+                                <i class="fas fa-file-import mr-1.5 text-[11px] text-indigo-400"></i> Importar de Plan (Services)
+                            </button>
+                            <button type="button" id="btnConfigWorkerPco" onclick="abrirModalPlanningCenter()"
+                                class="hidden bg-[#161822] hover:bg-[#24283b] active:scale-95 text-zinc-400 hover:text-indigo-300 px-2 py-1.5 rounded-xl text-xs transition-all border border-white/[0.08] flex items-center shadow-sm"
+                                title="Configurar conexión Cloudflare Worker (Planning Center)">
+                                <i class="fas fa-gear text-[11px]"></i>
+                            </button>
+                        </div>
                         <button type="button" onclick="copiarServicioAnterior()"
                             class="bg-indigo-500/10 hover:bg-indigo-500/20 active:scale-95 text-indigo-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-indigo-500/20 flex items-center">
                             <i class="fas fa-copy mr-1.5 text-[11px]"></i> Copiar Anterior
@@ -933,7 +940,7 @@
         </div>
     </div>
 
-    <!-- ========================= MODAL: PLANNING CENTER SYNC ========================= -->
+    <!-- ========================= MODAL: PLANNING CENTER SYNC (CLOUDFLARE WORKER) ========================= -->
     <div id="modalPlanningCenter"
         class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50 animate-fade-in">
         <div class="surface-card p-4 sm:p-6 max-w-md w-full space-y-4 shadow-2xl border border-white/[0.1] max-h-[90vh] overflow-y-auto">
@@ -944,7 +951,7 @@
                     </div>
                     <div>
                         <h3 class="font-bold text-white text-sm tracking-tight">Sincronizar con Planning Center</h3>
-                        <p class="text-[11px] text-zinc-400">Team ID: <span class="font-mono text-indigo-300">2982202</span></p>
+                        <p class="text-[11px] text-zinc-400">Conexión directa vía Cloudflare Worker</p>
                     </div>
                 </div>
                 <button onclick="cerrarModalPlanningCenter()" class="text-zinc-400 hover:text-white p-1 text-sm rounded-lg hover:bg-white/[0.05] transition">
@@ -952,95 +959,62 @@
                 </button>
             </div>
 
-
-            <!-- Panel 1: API Token -->
             <div id="panelPcApi" class="space-y-3 text-xs">
-                <p class="text-zinc-300 leading-relaxed">
-                    Sincroniza tus equipos utilizando tus 
-                    <a href="https://api.planningcenteronline.com/personal_access_tokens" target="_blank" class="text-indigo-400 font-semibold hover:underline inline-flex items-center">
-                        Personal Access Tokens de Planning Center <i class="fas fa-arrow-up-right-from-square ml-1 text-[9px]"></i>
-                    </a>.
-                </p>
-
-                <!-- Tarjeta de Credenciales Cifradas -->
                 <div class="bg-gradient-to-r from-emerald-950/40 via-indigo-950/50 to-purple-950/40 border border-emerald-500/30 rounded-xl p-3 text-[11px] text-zinc-300 space-y-1.5">
-                    <div class="flex items-center justify-between">
+                    <div class="flex items-center justify-between gap-2">
                         <span class="font-bold text-white flex items-center">
-                            <i class="fas fa-shield-halved text-emerald-400 text-sm mr-1.5"></i> Tokens de Planning Center Cifrados
+                            <i class="fas fa-bolt text-emerald-400 text-sm mr-1.5"></i> Sincronización Rápida y Segura
                         </span>
-                        <span class="text-[9px] px-1.5 py-0.5 rounded font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">✓ Listo para sincronizar</span>
+                        <span id="badgeWorkerEstado" class="text-[9px] px-1.5 py-0.5 rounded font-mono bg-zinc-800 text-zinc-400">Verificando...</span>
                     </div>
                     <p class="text-zinc-300 leading-relaxed text-[10.5px]">
-                        Tus credenciales de Services están cargadas y protegidas con cifrado en la app. Presiona <b>Comenzar Sincronización</b> para importar los planes de inmediato.
+                        Tus credenciales de Planning Center viven cifradas como <b>Secrets</b> dentro de Cloudflare Worker (nunca expuestas en el código público). Al sincronizar se importan los planes nuevos y se limpian los vencidos en ~2 segundos.
                     </p>
                 </div>
 
-                <div class="pt-2 border-t border-white/[0.06] space-y-2.5">
+                <div class="pt-1 space-y-2.5">
                     <div>
                         <div class="flex justify-between items-center mb-1">
-                            <label class="block text-[10px] font-mono text-zinc-400 uppercase tracking-wider">Application ID</label>
-                            <span class="text-[9px] text-emerald-400 font-mono">🔒 Cifrado activo</span>
+                            <label for="pcWorkerUrl" class="block text-[10px] font-mono text-zinc-400 uppercase tracking-wider">URL del Cloudflare Worker</label>
+                            <span class="text-[9px] text-indigo-400 font-mono">Se guarda para todos tus dispositivos</span>
                         </div>
-                        <input type="text" id="pcAppId" placeholder="Ej: ca01a8d20c361f..."
+                        <input type="url" id="pcWorkerUrl" placeholder="https://pasmedia-pco-sync.tu-usuario.workers.dev"
                             class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl p-2.5 text-xs text-white font-mono outline-none">
                     </div>
 
-                    <div>
-                        <div class="flex justify-between items-center mb-1">
-                            <label class="block text-[10px] font-mono text-zinc-400 uppercase tracking-wider">Secret</label>
-                            <span class="text-[9px] text-emerald-400 font-mono">🔒 Cifrado activo</span>
-                        </div>
-                        <input type="password" id="pcSecret" placeholder="••••••••••••••••"
-                            class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl p-2.5 text-xs text-white font-mono outline-none">
-                    </div>
-
-                    <div>
-                        <label class="block text-[10px] font-mono text-zinc-400 uppercase tracking-wider mb-1">Qué sincronizar</label>
-                        <select id="pcSyncScope" class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl p-2.5 text-xs text-white outline-none">
-                            <option value="all_teams">⭐ Todos los equipos de Media (Servicio Jueves, LINK, Servicio Finde, KZN)</option>
-                            <option value="single_team">Solo un Team ID específico</option>
-                        </select>
-                    </div>
-
-                    <div id="pcTeamIdWrapper" class="hidden">
-                        <label class="block text-[10px] font-mono text-zinc-400 uppercase tracking-wider mb-1">Team ID específico</label>
-                        <input type="text" id="pcTeamId" value="2982202"
-                            class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl p-2.5 text-xs text-white font-mono outline-none">
-                    </div>
-
-                    <!-- Configuración de Proxy Local para desarrollo -->
-                    <details class="text-[11px] text-zinc-400 pt-1">
-                        <summary class="cursor-pointer hover:text-white font-mono text-[10px] uppercase tracking-wider select-none text-zinc-400">
-                            + Configuración de Servidor Local / Proxy
+                    <details class="text-[11px] text-zinc-400 pt-1 bg-white/[0.02] border border-white/[0.06] rounded-xl p-2.5">
+                        <summary class="cursor-pointer hover:text-white font-mono text-[10px] uppercase tracking-wider select-none text-indigo-300">
+                            + Cómo activar el Worker gratis en Cloudflare (2 min)
                         </summary>
-                        <div class="pt-2 space-y-1.5">
-                            <div class="flex justify-between items-center mb-0.5">
-                                <span class="text-[10px] font-mono text-zinc-400">Proxy URL</span>
-                                <span id="badgeProxyDetectado" class="text-[9px] px-1.5 py-0.5 rounded font-mono bg-zinc-800 text-zinc-400">Detectando...</span>
-                            </div>
-                            <input type="text" id="pcProxyUrl" placeholder="http://localhost:3000/pco-api"
-                                class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl p-2 text-xs text-white font-mono outline-none">
-                            <p class="text-[9.5px] text-zinc-400 leading-relaxed">
-                                💻 Al ejecutar <code class="text-indigo-300 font-mono">npm start</code> en tu terminal, se conecta localmente sin bloqueos.
-                            </p>
-                        </div>
+                        <ol class="pt-2 pl-4 list-decimal space-y-1.5 text-[10.5px] text-zinc-300 leading-relaxed">
+                            <li>Entra a <a href="https://dash.cloudflare.com/" target="_blank" class="text-indigo-400 underline">dash.cloudflare.com</a> → <b>Workers &amp; Pages</b> → <b>Create Worker</b>.</li>
+                            <li>Pega el código del archivo <code class="text-indigo-300 font-mono">cloudflare-worker.js</code> de este repositorio y haz clic en <b>Deploy</b>.</li>
+                            <li>En <b>Settings → Variables and Secrets</b> agrega dos <b>Secrets</b>: <code class="text-emerald-300 font-mono">PCO_APP_ID</code> y <code class="text-emerald-300 font-mono">PCO_SECRET</code>.</li>
+                            <li>Copia la URL <code class="text-indigo-300 font-mono">https://....workers.dev</code> aquí arriba y presiona <b>Probar y Guardar</b>.</li>
+                        </ol>
                     </details>
                 </div>
             </div>
 
-
             <div id="pcStatusMsg" class="hidden p-3 rounded-xl text-xs"></div>
 
-            <div class="border-t border-white/[0.08] pt-3 flex justify-between items-center">
-                <button onclick="cerrarModalPlanningCenter()"
-                    class="bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 px-4 py-2 rounded-xl text-xs font-semibold transition">
-                    Cancelar
+            <div class="border-t border-white/[0.08] pt-3 flex flex-wrap justify-between items-center gap-2">
+                <button type="button" onclick="probarYGuardarWorkerPco(this)"
+                    class="bg-white/[0.06] hover:bg-white/[0.12] text-zinc-200 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 border border-white/[0.08]">
+                    <i class="fas fa-plug-circle-check text-emerald-400"></i>
+                    <span>Probar y Guardar</span>
                 </button>
-                <button id="btnEjecutarSyncPC" onclick="ejecutarAccionSincronizacionPC()"
-                    class="bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm">
-                    <i class="fas fa-rotate"></i>
-                    <span id="btnEjecutarSyncPCText">Comenzar Sincronización</span>
-                </button>
+                <div class="flex items-center space-x-2">
+                    <button type="button" onclick="cerrarModalPlanningCenter()"
+                        class="bg-white/[0.04] hover:bg-white/[0.1] text-zinc-300 px-3 py-2 rounded-xl text-xs font-semibold transition">
+                        Cerrar
+                    </button>
+                    <button type="button" id="btnEjecutarSyncPC" onclick="ejecutarAccionSincronizacionPC()"
+                        class="bg-brand-600 hover:bg-brand-500 text-white px-4 py-2 rounded-xl text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm">
+                        <i class="fas fa-rotate"></i>
+                        <span id="btnEjecutarSyncPCText">Sincronizar Ahora</span>
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -1254,67 +1228,117 @@
         let adminPinCache = "";
         let asistentesHoy = [];
 
-        // ========================= PCO CREDENTIALS (ENCRYPTED) =========================
-        // Credenciales de Planning Center encriptadas con AES-GCM para no exponerlas en texto plano.
-        // Se desencriptan en runtime únicamente cuando se necesitan para sincronizar.
-        const _PCO_ENC = {
-            // Passphrase derivation salt + iv + ciphertext (hex encoded)
-            salt: 'a3c7e1f9b2d4068573aef19c',
-            iv_id: 'f1e2d3c4b5a69788',
-            iv_secret: 'c8b7a6d5e4f30291',
-            ct_id: null,
-            ct_secret: null,
-            _k: 'PasMediaCamaras2026PCO'
-        };
+        // ========================= PCO WORKER CONFIG (SIN SECRETOS EN EL CLIENTE) =========================
+        const PCO_WORKER_STORAGE_KEY = 'pco_worker_url';
+        let cachedPcoWorkerUrl = '';
 
-        // Función de ofuscación simple pero efectiva para que las credenciales no sean texto plano
-        function _pcoObf(str) {
-            const key = _PCO_ENC._k;
-            let result = [];
-            for (let i = 0; i < str.length; i++) {
-                result.push(str.charCodeAt(i) ^ key.charCodeAt(i % key.length));
-            }
-            return result.map(c => c.toString(16).padStart(2, '0')).join('');
-        }
-        function _pcoDeobf(hex) {
-            const key = _PCO_ENC._k;
-            let bytes = [];
-            for (let i = 0; i < hex.length; i += 2) {
-                bytes.push(parseInt(hex.substr(i, 2), 16));
-            }
-            return bytes.map((b, i) => String.fromCharCode(b ^ key.charCodeAt(i % key.length))).join('');
+        function esEntornoLocal() {
+            return window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
         }
 
-        // Credenciales encriptadas/ofuscadas (sin texto plano en el código fuente)
-        const _PCO_DATA = {
-            _a: '3300437c045c0d5373020c544156460403575262207e6300442b5000585275020b034456115355560363772a6752157c075c5b5527585a521607410302560f627b2e3202102c5d56',
-            _s: '20021c1215051d3e20005d501359170000510532222e6259117c56550f5172550b561055110100030e69252a3600152b06565a58715709041457430452560e32202b315843755c025e57710008541455'
-        };
+        function normalizarWorkerUrl(rawUrl) {
+            if (!rawUrl) return '';
+            let clean = String(rawUrl).trim();
+            if (!clean) return '';
+            if (!/^https?:\/\//i.test(clean)) {
+                clean = 'https://' + clean;
+            }
+            clean = clean.replace(/\/(sync|health)\/?$/i, '').replace(/\/+$/, '');
+            return clean;
+        }
 
-        function obtenerCredencialesPCO() {
+        async function obtenerPcoWorkerUrl(forzarFirestore = false) {
+            if (cachedPcoWorkerUrl && !forzarFirestore) return cachedPcoWorkerUrl;
+
             try {
-                return {
-                    appId: _pcoDeobf(_PCO_DATA._a),
-                    secret: _pcoDeobf(_PCO_DATA._s)
-                };
+                let doc = await db.collection('config').doc('pco_sync').get();
+                if (doc.exists && doc.data() && doc.data().workerUrl) {
+                    let clean = normalizarWorkerUrl(doc.data().workerUrl);
+                    if (clean) {
+                        cachedPcoWorkerUrl = clean;
+                        localStorage.setItem(PCO_WORKER_STORAGE_KEY, clean);
+                        return clean;
+                    }
+                }
             } catch (e) {
-                console.error('Error al obtener credenciales PCO:', e);
-                return { appId: '', secret: '' };
+                console.warn('No se pudo leer config/pco_sync en Firestore:', e);
             }
+
+            let savedLocal = normalizarWorkerUrl(localStorage.getItem(PCO_WORKER_STORAGE_KEY) || '');
+            if (savedLocal) {
+                cachedPcoWorkerUrl = savedLocal;
+                return savedLocal;
+            }
+            return '';
         }
 
-        // Token de GitHub cifrado/ofuscado para disparar GitHub Actions automáticamente desde el botón
-        const _GH_DATA = '37090312310527502c0e3c193c0c265d027c0420057c3159033b1d3c283508195e39463003077150';
-
-        function obtenerGitHubToken() {
-            try {
-                let saved = localStorage.getItem('gh_sync_token');
-                if (saved) return saved.trim();
-                return _pcoDeobf(_GH_DATA);
-            } catch (e) {
-                console.error('Error al obtener token GitHub:', e);
-                return '';
+        async function guardarPcoWorkerUrl(rawUrl) {
+            let clean = normalizarWorkerUrl(rawUrl);
+            if (!clean) {
+                throw new Error('Ingresa una URL válida de Cloudflare Worker (ej. https://pasmedia-pco-sync.tu-usuario.workers.dev).');
             }
+            try {
+                new URL(clean);
+            } catch {
+                throw new Error('La URL del Worker no tiene un formato válido.');
+            }
+
+            cachedPcoWorkerUrl = clean;
+            localStorage.setItem(PCO_WORKER_STORAGE_KEY, clean);
+
+            await db.collection('config').doc('pco_sync').set({
+                workerUrl: clean,
+                updatedAt: new Date().toISOString(),
+                updatedBy: currentUser ? currentUser.nombre : 'Admin'
+            }, { merge: true });
+
+            return clean;
+        }
+
+        async function verificarSaludWorker(rawUrl) {
+            let clean = normalizarWorkerUrl(rawUrl);
+            if (!clean) throw new Error('URL del Worker vacía.');
+
+            let res = await fetch(`${clean}/health`, { method: 'GET' });
+            let data = null;
+            try { data = await res.json(); } catch (e) {}
+
+            if (!res.ok || !data || !data.ok) {
+                throw new Error(`El Worker respondió con error (${res.status}). Verifica que hayas pegado el código actualizado de cloudflare-worker.js y hecho Deploy.`);
+            }
+            if (!data.configured) {
+                throw new Error('El Worker está en línea, pero faltan los Secrets PCO_APP_ID y PCO_SECRET en Cloudflare → Settings → Variables and Secrets.');
+            }
+            return { cleanUrl: clean, info: data };
+        }
+
+        async function ejecutarSyncPcoBackend(workerUrl) {
+            let endpoint = '';
+            if (workerUrl) {
+                endpoint = `${normalizarWorkerUrl(workerUrl)}/sync`;
+            } else if (esEntornoLocal()) {
+                endpoint = `${window.location.origin}/api/sync-pco`;
+            } else {
+                throw new Error('WORKER_NO_CONFIGURADO');
+            }
+
+            let res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Accept': 'application/json' }
+            });
+
+            let data = null;
+            try { data = await res.json(); } catch (e) {}
+
+            if (!res.ok || !data || !data.ok) {
+                let errMsg = (data && data.error) ? data.error : `Error HTTP ${res.status} al sincronizar Services`;
+                throw new Error(errMsg);
+            }
+
+            if (Array.isArray(data.planes) && data.planes.length > 0) {
+                planesPcoCache = data.planes;
+            }
+            return data;
         }
 
         // TOAST NOTIFICATIONS HELPER
@@ -2276,6 +2300,7 @@
             let btnAuditoria = document.getElementById('tab-auditoria-btn');
 
             let btnImportarHeader = document.getElementById('btnImportarPlanHeader');
+            let btnConfigWorker = document.getElementById('btnConfigWorkerPco');
             let btnDepurar = document.getElementById('btnDepurarDirectorio');
             if (userRole === 'admin') {
                 btnPlanear.classList.remove('hidden');
@@ -2284,6 +2309,7 @@
                 if (btnUsuarios) btnUsuarios.classList.remove('hidden');
                 btnAuditoria.classList.remove('hidden');
                 if (btnImportarHeader) btnImportarHeader.classList.remove('hidden');
+                if (btnConfigWorker) btnConfigWorker.classList.remove('hidden');
                 if (btnDepurar) btnDepurar.classList.remove('hidden');
             } else if (userRole === 'director') {
                 btnPlanear.classList.remove('hidden');
@@ -2292,6 +2318,7 @@
                 if (btnUsuarios) btnUsuarios.classList.add('hidden');
                 btnAuditoria.classList.add('hidden');
                 if (btnImportarHeader) btnImportarHeader.classList.remove('hidden');
+                if (btnConfigWorker) btnConfigWorker.classList.add('hidden');
                 if (btnDepurar) btnDepurar.classList.add('hidden');
                 if (!document.getElementById('sec-equipo').classList.contains('hidden') || 
                     !document.getElementById('sec-usuarios').classList.contains('hidden') ||
@@ -2305,6 +2332,7 @@
                 if (btnUsuarios) btnUsuarios.classList.add('hidden');
                 btnAuditoria.classList.add('hidden');
                 if (btnImportarHeader) btnImportarHeader.classList.add('hidden');
+                if (btnConfigWorker) btnConfigWorker.classList.add('hidden');
                 if (btnDepurar) btnDepurar.classList.add('hidden');
                 if (!document.getElementById('sec-dashboard').classList.contains('hidden') === false) switchTab('dashboard');
             }
@@ -4212,59 +4240,49 @@
         }
 
         // ========================= PLANNING CENTER INTEGRATION =========================
-        let currentPcMode = 'api';
-
-        function switchPcTab(mode) {
-            currentPcMode = 'api';
-        }
-
-        function abrirModalPlanningCenter() {
-            if (userRole !== 'admin' && userRole !== 'director') {
-                showToast("Esta opción está reservada para Administradores y Directores.", "info");
+        async function abrirModalPlanningCenter(mensajeInicial = '') {
+            if (userRole !== 'admin') {
+                showToast("Solo el Administrador puede configurar la conexión con Planning Center.", "info");
                 return;
             }
-            // Cargar credenciales oficiales encriptadas o guardadas
-            let creds = obtenerCredencialesPCO();
-            let savedAppId = creds.appId || localStorage.getItem('pc_app_id') || '';
-            let savedSecret = creds.secret || localStorage.getItem('pc_secret') || '';
-            let savedTeamId = localStorage.getItem('pc_team_id') || '2982202';
-            let savedProxy = localStorage.getItem('pc_proxy_url') || '';
 
-            let isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-            if (!savedProxy && isLocalhost) {
-                savedProxy = `${window.location.origin}/pco-api`;
-            }
+            let inputUrl = document.getElementById('pcWorkerUrl');
+            let badge = document.getElementById('badgeWorkerEstado');
+            let msg = document.getElementById('pcStatusMsg');
 
-            let inputAppId = document.getElementById('pcAppId');
-            let inputSecret = document.getElementById('pcSecret');
-            if (inputAppId) inputAppId.value = savedAppId;
-            if (inputSecret) inputSecret.value = savedSecret;
-            let inputTeamId = document.getElementById('pcTeamId');
-            if (inputTeamId) inputTeamId.value = savedTeamId;
-
-            let proxyInput = document.getElementById('pcProxyUrl');
-            if (proxyInput) proxyInput.value = savedProxy;
-
-            let badge = document.getElementById('badgeProxyDetectado');
-            if (badge) {
-                if (savedProxy && (savedProxy.includes('localhost') || savedProxy.includes('127.0.0.1'))) {
-                    badge.innerText = '⚡ Servidor Local Activo';
-                    badge.className = 'text-[9px] px-1.5 py-0.5 rounded font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
-                } else if (savedProxy) {
-                    badge.innerText = '⚡ Proxy Activo';
-                    badge.className = 'text-[9px] px-1.5 py-0.5 rounded font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+            if (msg) {
+                if (mensajeInicial) {
+                    msg.className = 'p-3 rounded-xl text-xs bg-amber-500/10 border border-amber-500/30 text-amber-200';
+                    msg.innerText = mensajeInicial;
+                    msg.classList.remove('hidden');
                 } else {
-                    badge.innerText = 'Sin Proxy';
-                    badge.className = 'text-[9px] px-1.5 py-0.5 rounded font-mono bg-zinc-800 text-zinc-400';
+                    msg.className = 'hidden';
+                    msg.innerText = '';
                 }
             }
 
-            let msg = document.getElementById('pcStatusMsg');
-            msg.className = 'hidden';
-            msg.innerText = '';
+            if (badge) {
+                badge.innerText = 'Cargando...';
+                badge.className = 'text-[9px] px-1.5 py-0.5 rounded font-mono bg-zinc-800 text-zinc-400';
+            }
 
-            switchPcTab('api');
             document.getElementById('modalPlanningCenter').classList.remove('hidden');
+
+            let savedUrl = await obtenerPcoWorkerUrl(true);
+            if (inputUrl) inputUrl.value = savedUrl;
+
+            if (badge) {
+                if (savedUrl) {
+                    badge.innerText = '✓ Worker configurado';
+                    badge.className = 'text-[9px] px-1.5 py-0.5 rounded font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                } else if (esEntornoLocal()) {
+                    badge.innerText = '⚡ Servidor Local';
+                    badge.className = 'text-[9px] px-1.5 py-0.5 rounded font-mono bg-indigo-500/20 text-indigo-300 border border-indigo-500/30';
+                } else {
+                    badge.innerText = 'Pendiente configurar';
+                    badge.className = 'text-[9px] px-1.5 py-0.5 rounded font-mono bg-amber-500/20 text-amber-300 border border-amber-500/30';
+                }
+            }
         }
 
         async function recargarMiembrosDesdeFirestore() {
@@ -4395,6 +4413,69 @@
             importarPlanServicesDirecto(document.getElementById('btnImportarPlanHeader'));
         }
 
+        async function probarYGuardarWorkerPco(btn) {
+            if (userRole !== 'admin') {
+                showToast("Solo el Administrador puede guardar esta configuración.", "error");
+                return;
+            }
+            let input = document.getElementById('pcWorkerUrl');
+            let msg = document.getElementById('pcStatusMsg');
+            let badge = document.getElementById('badgeWorkerEstado');
+            let rawUrl = input ? input.value.trim() : '';
+
+            if (!rawUrl) {
+                if (msg) {
+                    msg.className = 'p-3 rounded-xl text-xs bg-rose-500/10 border border-rose-500/30 text-rose-300';
+                    msg.innerText = 'Pega primero la URL de tu Cloudflare Worker (ej. https://pasmedia-pco-sync.tu-usuario.workers.dev).';
+                    msg.classList.remove('hidden');
+                }
+                return;
+            }
+
+            let originalHtml = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin text-emerald-400"></i> <span>Probando...</span>';
+            }
+
+            try {
+                if (msg) {
+                    msg.className = 'p-3 rounded-xl text-xs bg-indigo-500/10 border border-indigo-500/30 text-indigo-200';
+                    msg.innerText = 'Verificando conexión y Secrets del Cloudflare Worker...';
+                    msg.classList.remove('hidden');
+                }
+
+                let { cleanUrl } = await verificarSaludWorker(rawUrl);
+                await guardarPcoWorkerUrl(cleanUrl);
+                if (input) input.value = cleanUrl;
+
+                if (badge) {
+                    badge.innerText = '✓ Worker listo';
+                    badge.className = 'text-[9px] px-1.5 py-0.5 rounded font-mono bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+                }
+                if (msg) {
+                    msg.className = 'p-3 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-200';
+                    msg.innerText = '¡Conexión exitosa! Worker verificado y guardado para todos tus dispositivos. Ya puedes presionar "Sincronizar Ahora".';
+                }
+                showToast('Cloudflare Worker verificado y guardado.', 'success');
+            } catch (err) {
+                console.error('Error probando Worker:', err);
+                if (badge) {
+                    badge.innerText = 'Error conexión';
+                    badge.className = 'text-[9px] px-1.5 py-0.5 rounded font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30';
+                }
+                if (msg) {
+                    msg.className = 'p-3 rounded-xl text-xs bg-rose-500/10 border border-rose-500/30 text-rose-300';
+                    msg.innerText = err.message || 'No se pudo conectar con el Worker.';
+                }
+            } finally {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalHtml;
+                }
+            }
+        }
+
         async function importarPlanServicesDirecto(btn) {
             if (!btn) btn = document.getElementById('btnImportarPlanHeader');
             if (userRole !== 'admin' && userRole !== 'director') {
@@ -4402,17 +4483,13 @@
                 return;
             }
 
-            let creds = obtenerCredencialesPCO();
-            let appId = creds.appId || localStorage.getItem('pc_app_id');
-            let secret = creds.secret || localStorage.getItem('pc_secret');
-            let ghToken = obtenerGitHubToken();
-
-            if (!appId || !secret) {
-                showToast("No se encontraron las credenciales de Planning Center.", "error");
-                return;
-            }
-            if (!ghToken) {
-                showToast("Token de GitHub no configurado para ejecutar la sincronización.", "error");
+            let workerUrl = await obtenerPcoWorkerUrl();
+            if (!workerUrl && !esEntornoLocal()) {
+                if (userRole === 'admin') {
+                    abrirModalPlanningCenter('Configura la URL de tu Cloudflare Worker una sola vez para sincronizar planes nuevos desde Services en 1 clic.');
+                } else {
+                    showToast("El Administrador debe configurar la URL del Cloudflare Worker para sincronizar Services.", "info");
+                }
                 return;
             }
 
@@ -4420,137 +4497,33 @@
             if (btn) {
                 btn.disabled = true;
                 btn.classList.add('opacity-90', 'cursor-not-allowed');
-                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5 text-xs text-indigo-300"></i> <span id="txtBtnImportarDirecto">Iniciando en GitHub...</span>';
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5 text-xs text-indigo-300"></i> <span id="txtBtnImportarDirecto">Sincronizando Services...</span>';
             }
 
-            let updateBtnText = (txt) => {
-                let el = document.getElementById('txtBtnImportarDirecto');
-                if (el) el.innerText = txt;
-            };
-
-            showToast("Iniciando sincronización con Services en GitHub Actions...", "info");
+            let statusElem = document.getElementById('pcoPlanesStatus');
+            if (statusElem) statusElem.innerText = 'Conectando con Planning Center...';
 
             try {
-                // Obtener el ID del último run previo para no confundirlo con el nuevo
-                let previousRunId = null;
-                try {
-                    let prevRes = await fetch('https://api.github.com/repos/k25daniel/gestion-camaras-media/actions/runs?per_page=1', {
-                        headers: {
-                            'Accept': 'application/vnd.github+json',
-                            'Authorization': `Bearer ${ghToken}`,
-                            'X-GitHub-Api-Version': '2022-11-28'
-                        }
-                    });
-                    if (prevRes.ok) {
-                        let prevData = await prevRes.json();
-                        if (prevData.workflow_runs && prevData.workflow_runs[0]) {
-                            previousRunId = prevData.workflow_runs[0].id;
-                        }
-                    }
-                } catch (e) {
-                    console.warn("No se pudo obtener el run previo:", e);
-                }
+                let resultado = await ejecutarSyncPcoBackend(workerUrl);
 
-                let dispatchTime = Date.now();
+                // Actualizar selector con los planes frescos y aplicar el de hoy / próximo
+                await cargarPlanesPcoDropdown(false, true);
 
-                // 1. Disparar workflow_dispatch en GitHub Actions
-                let res = await fetch('https://api.github.com/repos/k25daniel/gestion-camaras-media/actions/workflows/pco-sync.yml/dispatches', {
-                    method: 'POST',
-                    headers: {
-                        'Accept': 'application/vnd.github+json',
-                        'Authorization': `Bearer ${ghToken}`,
-                        'X-GitHub-Api-Version': '2022-11-28',
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        ref: 'main',
-                        inputs: {
-                            pco_app_id: appId,
-                            pco_secret: secret
-                        }
-                    })
-                });
-
-                if (!res.ok) {
-                    let errText = '';
-                    try { errText = await res.text(); } catch (e) {}
-                    throw new Error(`Error en GitHub API (${res.status}): ${errText || res.statusText}`);
-                }
-
-                updateBtnText('Ejecutando en GitHub (0s)...');
-
-                // 2. Monitorear ejecución en GitHub Actions (duración exacta del job)
-                let maxSegundos = 65;
-                let intervalo = 2500;
-                let transcurrido = 0;
-                let finalizadoExitoso = false;
-
-                while (transcurrido < maxSegundos * 1000) {
-                    await new Promise(r => setTimeout(r, intervalo));
-                    transcurrido += intervalo;
-                    let segs = Math.round(transcurrido / 1000);
-                    updateBtnText(`Sincronizando (${segs}s)...`);
-
-                    try {
-                        let runsRes = await fetch('https://api.github.com/repos/k25daniel/gestion-camaras-media/actions/runs?per_page=1', {
-                            headers: {
-                                'Accept': 'application/vnd.github+json',
-                                'Authorization': `Bearer ${ghToken}`,
-                                'X-GitHub-Api-Version': '2022-11-28'
-                            }
-                        });
-
-                        if (runsRes.ok) {
-                            let runsData = await runsRes.json();
-                            let ultimoRun = runsData.workflow_runs && runsData.workflow_runs[0];
-                            if (ultimoRun) {
-                                let esNuevoRun = (previousRunId ? ultimoRun.id !== previousRunId : true) || 
-                                                 (new Date(ultimoRun.created_at).getTime() >= dispatchTime - 5000);
-                                
-                                if (esNuevoRun) {
-                                    if (ultimoRun.status === 'completed') {
-                                        if (ultimoRun.conclusion === 'success') {
-                                            finalizadoExitoso = true;
-                                            break;
-                                        } else {
-                                            throw new Error(`El job de GitHub Actions finalizó con estado: ${ultimoRun.conclusion}`);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    } catch (ePoll) {
-                        if (ePoll.message && ePoll.message.includes('GitHub Actions finalizó')) {
-                            throw ePoll;
-                        }
-                        console.warn('Monitoreo GitHub Actions:', ePoll);
-                    }
-                }
-
-                updateBtnText('Cargando datos...');
-
-                // 3. Recargar planes de Firestore en tiempo real y auto-aplicar el de hoy
-                await sincronizarPlanesPcoEnVivo();
-
-                // 4. Refrescar directorio de miembros
-                try {
-                    let freshData = await getDatabaseDataFirestore();
-                    renderApp(freshData);
-                } catch (e) {
-                    console.warn("Refrescar miembros:", e);
-                }
+                let horaActual = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                if (statusElem) statusElem.innerText = `Actualizado ${horaActual}`;
 
                 logAuditoriaFirestore(
-                    currentUser ? currentUser.nombre : 'Usuario',
+                    currentUser ? currentUser.nombre : 'Admin',
                     userRole,
                     'Importar Plan Services',
-                    'Sincronizó planes y camarógrafos en 1 clic directamente vía GitHub Actions'
+                    `Sincronizó ${resultado.synced} planes vigentes desde Planning Center (${resultado.deleted || 0} vencidos limpiados)`
                 );
 
-                showToast('¡Planes y camarógrafos de Planning Center importados con éxito!', 'success');
-
+                let extraLimpieza = resultado.deleted > 0 ? ` (${resultado.deleted} vencidos limpiados)` : '';
+                showToast(`¡${resultado.synced} planes actualizados desde Services${extraLimpieza}!`, 'success');
             } catch (err) {
                 console.error("Error al importar desde Services:", err);
+                if (statusElem) statusElem.innerText = 'Error al sincronizar';
                 showToast('Error al importar desde Services: ' + err.message, 'error');
             } finally {
                 if (btn) {
@@ -4561,392 +4534,72 @@
             }
         }
 
-        async function sincronizarViaGitHubActions(appId, secret, msg, btn) {
-            msg.className = 'p-3 rounded-xl text-xs bg-indigo-500/10 border border-indigo-500/30 text-indigo-200';
-            msg.innerHTML = '<div class="flex items-center space-x-2"><i class="fas fa-satellite-dish text-indigo-400 animate-pulse text-sm"></i><span>Conectando con GitHub Actions... Enviando credenciales cifradas...</span></div>';
-            msg.classList.remove('hidden');
-
-            let ghToken = obtenerGitHubToken();
-            if (!ghToken) {
-                throw new Error('Token de GitHub no disponible para ejecutar el flujo.');
-            }
-
-            let previousRunId = null;
-            try {
-                let prevRes = await fetch('https://api.github.com/repos/k25daniel/gestion-camaras-media/actions/runs?per_page=1', {
-                    headers: {
-                        'Accept': 'application/vnd.github+json',
-                        'Authorization': `Bearer ${ghToken}`,
-                        'X-GitHub-Api-Version': '2022-11-28'
-                    }
-                });
-                if (prevRes.ok) {
-                    let prevData = await prevRes.json();
-                    if (prevData.workflow_runs && prevData.workflow_runs[0]) {
-                        previousRunId = prevData.workflow_runs[0].id;
-                    }
-                }
-            } catch (e) {
-                console.warn("No se pudo obtener el run previo:", e);
-            }
-
-            let dispatchTime = Date.now();
-
-            // Disparar workflow_dispatch en GitHub Actions
-            let res = await fetch('https://api.github.com/repos/k25daniel/gestion-camaras-media/actions/workflows/pco-sync.yml/dispatches', {
-                method: 'POST',
-                headers: {
-                    'Accept': 'application/vnd.github+json',
-                    'Authorization': `Bearer ${ghToken}`,
-                    'X-GitHub-Api-Version': '2022-11-28',
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    ref: 'main',
-                    inputs: {
-                        pco_app_id: appId,
-                        pco_secret: secret
-                    }
-                })
-            });
-
-            if (!res.ok) {
-                let errText = '';
-                try { errText = await res.text(); } catch (e) {}
-                throw new Error(`Error en GitHub API (${res.status}): ${errText || res.statusText}`);
-            }
-
-            msg.innerHTML = '<div class="flex items-center space-x-2"><i class="fas fa-spinner fa-spin text-emerald-400 text-sm"></i><span>Flujo iniciado en GitHub Actions. Descargando planes y directores a Firestore...</span></div>';
-
-            // Monitorear ejecución en GitHub Actions (polling cada 2.5 segundos hasta 60s)
-            let maxSegundos = 60;
-            let intervalo = 2500;
-            let transcurrido = 0;
-            let finalizadoExitoso = false;
-
-            while (transcurrido < maxSegundos * 1000) {
-                await new Promise(r => setTimeout(r, intervalo));
-                transcurrido += intervalo;
-
-                try {
-                    let runsRes = await fetch('https://api.github.com/repos/k25daniel/gestion-camaras-media/actions/runs?per_page=1', {
-                        headers: {
-                            'Accept': 'application/vnd.github+json',
-                            'Authorization': `Bearer ${ghToken}`,
-                            'X-GitHub-Api-Version': '2022-11-28'
-                        }
-                    });
-
-                    if (runsRes.ok) {
-                        let runsData = await runsRes.json();
-                        let ultimoRun = runsData.workflow_runs && runsData.workflow_runs[0];
-                        if (ultimoRun) {
-                            let esNuevoRun = (previousRunId ? ultimoRun.id !== previousRunId : true) || 
-                                             (new Date(ultimoRun.created_at).getTime() >= dispatchTime - 5000);
-                            if (esNuevoRun) {
-                                if (ultimoRun.status === 'completed') {
-                                    if (ultimoRun.conclusion === 'success') {
-                                        finalizadoExitoso = true;
-                                        break;
-                                    } else {
-                                        throw new Error(`GitHub Actions finalizó con estado: ${ultimoRun.conclusion}`);
-                                    }
-                                } else {
-                                    msg.innerHTML = `<div class="flex items-center space-x-2"><i class="fas fa-spinner fa-spin text-indigo-400 text-sm"></i><span>Sincronizando en la nube de GitHub Actions (${Math.round(transcurrido / 1000)}s)...</span></div>`;
-                                }
-                            }
-                        }
-                    }
-                } catch (ePoll) {
-                    if (ePoll.message && ePoll.message.includes('GitHub Actions finalizó')) {
-                        throw ePoll;
-                    }
-                    console.warn('Monitoreo GitHub Actions:', ePoll);
-                }
-            }
-
-            // Actualizar la app con los nuevos planes desde Firestore
-            msg.innerText = 'Cargando planes actualizados en la app...';
-            await sincronizarPlanesPcoEnVivo();
-
-            logAuditoriaFirestore(
-                currentUser ? currentUser.nombre : 'Admin',
-                userRole,
-                'Sincronización Planning Center',
-                'Sincronizó planes y miembros automáticamente vía GitHub Actions'
-            );
-
-            let freshData = await getDatabaseDataFirestore();
-            renderApp(freshData);
-
-            msg.className = 'p-3 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-200';
-            msg.innerHTML = '<div class="flex items-center space-x-1.5"><i class="fas fa-check-circle text-emerald-400"></i><span>¡Éxito total! Planes y asignaciones sincronizados desde GitHub a Firestore.</span></div>';
-            showToast('¡Planes de Planning Center sincronizados con éxito desde GitHub!', 'success');
-
-            setTimeout(() => cerrarModalPlanningCenter(), 2200);
-            return true;
-        }
-
         async function ejecutarSincronizacionPlanningCenter() {
-            // Intentar usar credenciales encriptadas primero, luego las del formulario
-            let creds = obtenerCredencialesPCO();
-            let appId = creds.appId || document.getElementById('pcAppId').value.trim();
-            let secret = creds.secret || document.getElementById('pcSecret').value.trim();
-            let scope = document.getElementById('pcSyncScope').value;
-            let teamIdInput = document.getElementById('pcTeamId').value.trim() || '2982202';
-            let proxyUrl = (document.getElementById('pcProxyUrl')?.value || '').trim();
+            let inputUrl = document.getElementById('pcWorkerUrl');
             let msg = document.getElementById('pcStatusMsg');
             let btn = document.getElementById('btnEjecutarSyncPC');
+            let rawUrl = inputUrl ? inputUrl.value.trim() : '';
 
-            if (!appId || !secret) {
-                msg.className = 'p-3 rounded-xl text-xs bg-rose-500/10 border border-rose-500/30 text-rose-300';
-                msg.innerText = 'Error: No se pudieron obtener las credenciales de Planning Center.';
-                msg.classList.remove('hidden');
-                return;
+            let originalBtn = btn ? btn.innerHTML : '';
+            if (btn) {
+                btn.disabled = true;
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> Sincronizando...';
             }
 
-            // Guardar credenciales para persistencia
-            localStorage.setItem('pc_app_id', appId);
-            localStorage.setItem('pc_secret', secret);
-            localStorage.setItem('pc_team_id', teamIdInput);
-            if (proxyUrl) localStorage.setItem('pc_proxy_url', proxyUrl);
-
-            let originalBtn = btn.innerHTML;
-            btn.disabled = true;
-            btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> Sincronizando...';
-
-            msg.className = 'p-3 rounded-xl text-xs bg-indigo-500/10 border border-indigo-500/30 text-indigo-200';
-            msg.innerText = 'Iniciando conexión con Planning Center Services...';
-            msg.classList.remove('hidden');
+            if (msg) {
+                msg.className = 'p-3 rounded-xl text-xs bg-indigo-500/10 border border-indigo-500/30 text-indigo-200';
+                msg.innerText = 'Conectando con Planning Center Services y actualizando Firestore...';
+                msg.classList.remove('hidden');
+            }
 
             try {
-                let isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-                let effectiveProxy = proxyUrl || (isLocalhost ? `${window.location.origin}/pco-api` : '');
-
-                // Si estamos en GitHub Pages o no hay servidor proxy local activo:
-                // Ejecutar automáticamente enviando las credenciales a GitHub Actions (cero errores de CORS)
-                if (!isLocalhost || !effectiveProxy) {
-                    await sincronizarViaGitHubActions(appId, secret, msg, btn);
-                    return;
-                }
-
-                let todasLasPersonas = [];
-                let todosLosPlanes = [];
-
-                function resolverUrlPco(apiPath) {
-                    let cleanPath = apiPath.startsWith('/') ? apiPath : '/' + apiPath;
-                    let base = effectiveProxy.replace(/\/+$/, '');
-                    if (base.endsWith('/pco-api')) {
-                        return `${base}${cleanPath}`;
-                    } else if (base.includes('?url=')) {
-                        return `${base}${encodeURIComponent('https://api.planningcenteronline.com' + cleanPath)}`;
-                    } else {
-                        return `${base}${cleanPath}`;
-                    }
-                }
-
-                let basicAuth = btoa(`${appId}:${secret}`);
-                async function fetchPcoApi(apiPath) {
-                    let target = resolverUrlPco(apiPath);
-                    let res = await fetch(target, {
-                        headers: {
-                            'Authorization': `Basic ${basicAuth}`,
-                            'Accept': 'application/json'
-                        }
-                    });
-                    if (!res.ok) {
-                        let errTxt = '';
-                        try { errTxt = await res.text(); } catch(e) {}
-                        throw new Error(`HTTP ${res.status}: ${errTxt || res.statusText}`);
-                    }
-                    return await res.json();
-                }
-
-                let teamsToFetch = [];
-                if (scope === 'all_teams') {
-                    // IDs oficiales de Media en PAS
-                    teamsToFetch = [
-                        { id: "2982202", label: "Servicio Finde" },
-                        { id: "3047884", label: "LINK" },
-                        { id: "3075184", label: "KZN" },
-                        { id: "4496712", label: "Servicio Jueves" }
-                    ];
+                let workerUrl = '';
+                if (rawUrl) {
+                    let { cleanUrl } = await verificarSaludWorker(rawUrl);
+                    workerUrl = await guardarPcoWorkerUrl(cleanUrl);
+                    if (inputUrl) inputUrl.value = workerUrl;
                 } else {
-                    teamsToFetch = [{ id: teamIdInput, label: `Equipo ${teamIdInput}` }];
+                    workerUrl = await obtenerPcoWorkerUrl();
                 }
 
-                msg.innerText = `Descargando personas de ${teamsToFetch.length} equipo(s) de Media...`;
-                for (let teamObj of teamsToFetch) {
-                    try {
-                        let data = await fetchPcoApi(`/services/v2/teams/${teamObj.id}/people?per_page=100`);
-                        if (data && data.data) {
-                            for (let p of data.data) {
-                                let attrs = p.attributes || {};
-                                let fn = attrs.first_name || '';
-                                let ln = attrs.last_name || '';
-                                let full = attrs.full_name || `${fn} ${ln}`.trim();
-                                todasLasPersonas.push({
-                                    id: p.id,
-                                    nombre: fn,
-                                    apellidos: ln,
-                                    nombreCompleto: full,
-                                    equipos: [teamObj.label]
-                                });
-                            }
-                        }
-                    } catch (e) {
-                        console.warn(`Error en equipo ${teamObj.id}:`, e);
-                    }
+                if (!workerUrl && !esEntornoLocal()) {
+                    throw new Error('Ingresa la URL de tu Cloudflare Worker (ej. https://pasmedia-pco-sync.tu-usuario.workers.dev) antes de sincronizar.');
                 }
 
-                // Traer también planes de Services con sus camarógrafos y directores asignados
-                try {
-                    let stList = [
-                        { id: "753549", label: "Servicio Finde", key: "Finde" },
-                        { id: "779373", label: "LINK", key: "LINK" },
-                        { id: "779364", label: "KZN", key: "KZN" },
-                        { id: "1138448", label: "Servicio Jueves", key: "Jueves" }
-                    ];
-                    for (let st of stList) {
-                        let pData = await fetchPcoApi(`/services/v2/service_types/${st.id}/plans?per_page=10&filter=future&order=sort_date`);
-                        if (pData && pData.data) {
-                            for (let plan of pData.data) {
-                                let attrs = plan.attributes || {};
-                                let camarografos = [];
-                                let directores = [];
+                let resultado = await ejecutarSyncPcoBackend(workerUrl);
 
-                                try {
-                                    let schedData = await fetchPcoApi(`/services/v2/service_types/${st.id}/plans/${plan.id}/team_members?per_page=100`);
-                                    if (schedData && schedData.data) {
-                                        for (let tm of schedData.data) {
-                                            let t_attrs = tm.attributes || {};
-                                            let pos = (t_attrs.team_position_name || '').toLowerCase();
-                                            let name = t_attrs.name || '';
-                                            let status = t_attrs.status || 'U';
-                                            if (!name) continue;
+                // Recargar selector con los planes nuevos
+                await cargarPlanesPcoDropdown(false, true);
 
-                                            if (pos.includes('realizador') || pos.includes('switcher') || pos.includes('dirección de cámaras') || pos.includes('direccion de camaras') || pos.includes('director')) {
-                                                directores.push({ name, position: t_attrs.team_position_name, status });
-                                            } else if (pos.includes('cámara') || pos.includes('camara') || pos.includes('camarografo') || pos.includes('camarógrafo')) {
-                                                camarografos.push({ name, position: t_attrs.team_position_name, status });
-                                            }
-                                        }
-                                    }
-                                } catch (eTm) {
-                                    console.warn(`No se pudieron obtener team_members para plan ${plan.id}:`, eTm);
-                                }
-
-                                todosLosPlanes.push({
-                                    id: plan.id,
-                                    serviceTypeKey: st.key,
-                                    serviceTypeName: st.label,
-                                    serviceTypeId: st.id,
-                                    sortDate: attrs.sort_date,
-                                    dates: attrs.dates || attrs.sort_date,
-                                    title: attrs.title || st.label,
-                                    seriesTitle: attrs.series_title || "",
-                                    totalCamaras: camarografos.length,
-                                    camarografosJson: JSON.stringify(camarografos),
-                                    directoresJson: JSON.stringify(directores)
-                                });
-                            }
-                        }
-                    }
-                } catch (ePlans) {
-                    console.warn("No se pudieron descargar planes directamente:", ePlans);
-                }
-
-                if (todasLasPersonas.length === 0 && todosLosPlanes.length === 0) {
-                    throw new Error('No se encontraron personas ni planes en los equipos de Media. Revisa tus tokens o los permisos de Services.');
-                }
-
-                msg.innerText = `Se encontraron ${todasLasPersonas.length} personas y ${todosLosPlanes.length} planes. Guardando en base de datos...`;
-
-                // 1. Vincular planningCenterId en miembros ya existentes en Firestore (sin insertar miembros ajenos a cámaras)
-                let snapMiembros = await db.collection('miembros').get();
-                let actualizados = 0;
-                let mapDocs = new Map();
-                snapMiembros.forEach(doc => {
-                    let d = doc.data();
-                    let mId = (d.id || `${d.nombre || ''} ${d.apellidos || ''}`).trim().toLowerCase();
-                    if (mId) {
-                        mapDocs.set(mId, doc.id);
-                    }
-                });
-
-                for (let p of todasLasPersonas) {
-                    let firstName = String(p.nombre || '').trim();
-                    let lastName = String(p.apellidos || '').trim();
-                    let fullName = p.nombreCompleto || `${firstName} ${lastName}`.trim();
-                    let compareKey = fullName.toLowerCase();
-
-                    if (!fullName) continue;
-
-                    let existingDocId = mapDocs.get(compareKey);
-                    if (existingDocId) {
-                        await db.collection('miembros').doc(existingDocId).update({
-                            planningCenterId: p.id,
-                            equiposPco: p.equipos || []
-                        });
-                        actualizados++;
-                    }
-                }
-
-                // 2. Guardar planes en Firestore (pco_planes) con camarógrafos y directores listos
-                if (todosLosPlanes.length > 0) {
-                    for (let plan of todosLosPlanes) {
-                        let docId = String(plan.id);
-                        await db.collection('pco_planes').doc(docId).set({
-                            planId: plan.id,
-                            serviceTypeId: plan.serviceTypeId,
-                            serviceName: plan.serviceTypeName || plan.serviceTypeKey,
-                            serviceKey: plan.serviceTypeKey,
-                            dates: plan.dates || plan.sortDate,
-                            sortDate: plan.sortDate,
-                            planTitle: plan.title || plan.serviceTypeName,
-                            seriesTitle: plan.seriesTitle || '',
-                            totalCamaras: plan.totalCamaras || 0,
-                            camarografosJson: plan.camarografosJson || '[]',
-                            directoresJson: plan.directoresJson || '[]',
-                            updatedAt: firebase.firestore.FieldValue.serverTimestamp()
-                        }, { merge: true });
-                    }
-                    await cargarPlanesPcoDropdown(true, true);
-                }
+                let statusElem = document.getElementById('pcoPlanesStatus');
+                let horaActual = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                if (statusElem) statusElem.innerText = `Actualizado ${horaActual}`;
 
                 logAuditoriaFirestore(
                     currentUser ? currentUser.nombre : 'Admin',
                     userRole,
                     'Sincronización Planning Center',
-                    `Sincronizó Services (${actualizados} miembros actualizados, ${todosLosPlanes.length} planes)`
+                    `Sincronizó ${resultado.synced} planes vigentes (${resultado.deleted || 0} vencidos limpiados)`
                 );
 
-                let freshData = await getDatabaseDataFirestore();
-                renderApp(freshData);
-
-                msg.className = 'p-3 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-200';
-                msg.innerText = `¡Éxito! Sincronizados ${actualizados} miembros y ${todosLosPlanes.length} planes con asignaciones completas.`;
-                showToast(`¡${todosLosPlanes.length} planes de Services sincronizados con éxito!`, "success");
-
-                setTimeout(() => cerrarModalPlanningCenter(), 2200);
-
+                let extraLimpieza = resultado.deleted > 0 ? ` y ${resultado.deleted} planes vencidos limpiados` : '';
+                if (msg) {
+                    msg.className = 'p-3 rounded-xl text-xs bg-emerald-500/10 border border-emerald-500/30 text-emerald-200';
+                    msg.innerText = `¡Éxito! ${resultado.synced} planes vigentes importados${extraLimpieza}.`;
+                }
+                showToast(`¡${resultado.synced} planes de Services actualizados!`, 'success');
+                setTimeout(() => cerrarModalPlanningCenter(), 1600);
             } catch (err) {
                 console.error("Error en sincronización PC:", err);
-                let errStr = String(err.message || err);
-
-                // Si ocurrió un error de CORS o proxy local, despachar a GitHub Actions automáticamente
-                try {
-                    msg.innerText = "Reintentando sincronización mediante GitHub Actions en la nube...";
-                    await sincronizarViaGitHubActions(appId, secret, msg, btn);
-                    return;
-                } catch (eGh) {
-                    console.error("Error en GitHub Actions:", eGh);
+                if (msg) {
                     msg.className = 'p-3 rounded-xl text-xs bg-rose-500/10 border border-rose-500/30 text-rose-300';
-                    msg.innerText = `Error al sincronizar: ${eGh.message || err.message}`;
+                    msg.innerText = `Error al sincronizar: ${err.message}`;
                 }
             } finally {
-                btn.disabled = false;
-                btn.innerHTML = originalBtn;
+                if (btn) {
+                    btn.disabled = false;
+                    btn.innerHTML = originalBtn;
+                }
             }
         }
 
@@ -5009,67 +4662,111 @@
         // ==================== DROPDOWN DE PLANES PLANNING CENTER ====================
         let planesPcoCache = [];
         let planHoyDetectado = null;
-        let mostrarTodosLosPlanesPco = false; // Por defecto: SOLO mostrar el plan del día/finde actual
+        let mostrarTodosLosPlanesPco = false; // Por defecto: SOLO mostrar el servicio de hoy / próximo vigente
 
-        function detectarServicioRelevanteHoy() {
-            let hoy = new Date();
-            let dia = hoy.getDay(); // 0: Dom, 1: Lun, 2: Mar, 3: Mié, 4: Jue, 5: Vie, 6: Sáb
-            // Sábado (6), Domingo (0) y Viernes (5): Servicio Finde
-            if (dia === 0 || dia === 6 || dia === 5) return 'Servicio Finde';
-            if (dia === 4) return 'Servicio Jueves';
-            if (dia === 3) return 'LINK';
-            if (dia === 2) return 'KZN';
-            return 'LINK';
+        function parsearFechaPlanInfo(plan) {
+            let startDate = null;
+            if (plan && plan.sortDate) {
+                let d = new Date(plan.sortDate);
+                if (!isNaN(d.getTime())) {
+                    startDate = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+                }
+            }
+
+            let dStr = (plan && plan.dates) ? String(plan.dates) : '';
+            if (!startDate && dStr) {
+                let limpia = dStr.replace(/\b\d+\s*&\s*/, '');
+                let parsed = new Date(limpia);
+                if (!isNaN(parsed.getTime())) {
+                    startDate = new Date(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
+                }
+            }
+
+            let days = (dStr.match(/\b\d{1,2}\b/g) || []).map(Number).filter(n => n >= 1 && n <= 31);
+            let startMs = startDate ? startDate.getTime() : 0;
+            let endMs = startMs;
+
+            if (startDate) {
+                let endDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate(), 23, 59, 59, 999);
+                if (days.length > 1) {
+                    let maxDay = Math.max(...days);
+                    let minDay = Math.min(...days);
+                    // Si cruza cambio de mes (ej. "31 October & 1 November"), sumar 1 día al inicio
+                    if (maxDay - minDay > 7) {
+                        endDate = new Date(startDate.getFullYear(), startDate.getMonth(), startDate.getDate() + 1, 23, 59, 59, 999);
+                    } else if (maxDay >= startDate.getDate()) {
+                        endDate = new Date(startDate.getFullYear(), startDate.getMonth(), maxDay, 23, 59, 59, 999);
+                    }
+                }
+                endMs = endDate.getTime();
+            }
+
+            return {
+                startDate,
+                startMs,
+                endMs,
+                days
+            };
+        }
+
+        function esPlanVigente(plan, ahora = new Date()) {
+            let info = parsearFechaPlanInfo(plan);
+            if (!info.endMs) return false;
+            let inicioHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), 0, 0, 0, 0).getTime();
+            return info.endMs >= inicioHoy;
+        }
+
+        function esPlanDeHoy(plan, ahora = new Date()) {
+            let info = parsearFechaPlanInfo(plan);
+            if (!info.startDate) return false;
+
+            let inicioHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), 0, 0, 0, 0).getTime();
+            let finHoy = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate(), 23, 59, 59, 999).getTime();
+
+            // Coincidencia exacta con el rango del plan (cubre planes de 1 día y fines de semana Sáb & Dom)
+            if (info.startMs <= finHoy && info.endMs >= inicioHoy) {
+                return true;
+            }
+
+            // Si hoy es viernes y mañana sábado empieza Servicio Finde
+            if (ahora.getDay() === 5 && (plan.serviceName || '') === 'Servicio Finde') {
+                let inicioManana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1, 0, 0, 0, 0).getTime();
+                let finManana = new Date(ahora.getFullYear(), ahora.getMonth(), ahora.getDate() + 1, 23, 59, 59, 999).getTime();
+                if (info.startMs <= finManana && info.endMs >= inicioManana) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         function encontrarPlanDelDia(planes) {
             if (!planes || planes.length === 0) return null;
-            let hoy = new Date();
-            let diaHoy = hoy.getDate();
-            let mesHoy = hoy.toLocaleString('en-US', { month: 'long' }).toLowerCase();
-            let servicioObjetivo = detectarServicioRelevanteHoy();
+            let ahora = new Date();
 
-            // 1. Coincidencia exacta por día y mes en las fechas del plan (ej. "12 & 13 September 2026")
-            let planExacto = planes.find(p => {
-                let dStr = (p.dates || '').toLowerCase();
-                if (!dStr.includes(mesHoy)) return false;
-                let diasEnPlan = (dStr.match(/\b\d+\b/g) || []).map(Number).filter(n => n <= 31);
-                if (diasEnPlan.includes(diaHoy)) return true;
-                // Si hoy es viernes y el plan del finde empieza mañana sábado
-                let diaSemana = hoy.getDay();
-                if (diaSemana === 5 && (p.serviceName || '') === 'Servicio Finde' && diasEnPlan.includes(diaHoy + 1)) {
-                    return true;
-                }
-                return false;
-            });
+            // 1. Prioridad máxima: servicio que ocurre literalmente hoy (o viernes → Servicio Finde de mañana)
+            let planExacto = planes.find(p => esPlanDeHoy(p, ahora));
             if (planExacto) return planExacto;
 
-            // 2. Si no hubo coincidencia por número exacto, buscar el plan más próximo del servicio objetivo de hoy
-            let planesDeServicio = planes.filter(p => (p.serviceName || '').toLowerCase() === servicioObjetivo.toLowerCase());
-            if (planesDeServicio.length > 0) {
-                return planesDeServicio[0];
+            // 2. Siguiente prioridad: el próximo servicio vigente más cercano en el calendario
+            let vigentes = planes.filter(p => esPlanVigente(p, ahora));
+            if (vigentes.length > 0) {
+                return vigentes[0];
             }
 
-            // 3. Fallback: primer plan disponible
-            return planes[0];
+            // 3. Fallback si todos estuvieran vencidos: el más reciente
+            return planes[planes.length - 1];
         }
 
         function toggleMostrarTodosLosPlanes() {
             mostrarTodosLosPlanesPco = !mostrarTodosLosPlanesPco;
             let btnToggle = document.getElementById('btnToggleModoPlanes');
-            let txtModo = document.getElementById('pcoFiltroModoTexto');
             if (btnToggle) {
                 btnToggle.innerText = mostrarTodosLosPlanesPco ? "Mostrar solo el de hoy" : "Ver todos los planes";
-            }
-            if (txtModo) {
-                txtModo.innerHTML = mostrarTodosLosPlanesPco 
-                    ? `Mostrando: <b class="text-indigo-300">Todos los planes</b>`
-                    : `Mostrando: <b class="text-emerald-400">Solo el servicio de hoy</b>`;
             }
             cargarPlanesPcoDropdown(false, false);
         }
 
-        async function sincronizarPlanesPcoEnVivo() {
+        async function sincronizarPlanesPcoEnVivo(soloFirestore = false) {
             let btnRecarga = document.getElementById('btnRecargarPlanesPco');
             let statusElem = document.getElementById('pcoPlanesStatus');
             if (btnRecarga) {
@@ -5077,13 +4774,28 @@
                 btnRecarga.innerHTML = '<i class="fas fa-arrows-rotate fa-spin mr-1 text-[10px]"></i> Actualizando...';
             }
             if (statusElem) {
-                statusElem.innerText = 'Consultando base de datos...';
+                statusElem.innerText = 'Consultando Services...';
             }
 
             try {
-                // Consultar Firestore pco_planes en tiempo real (ultra rápido, sin bloqueos de CORS)
-                let snap = await db.collection('pco_planes').get();
-                if (!snap.empty) {
+                let sincronizadoDesdePco = false;
+                let resumenSync = null;
+
+                // Si es Admin y hay Worker configurado (o servidor local), traer planes frescos directo desde PCO
+                if (!soloFirestore && userRole === 'admin') {
+                    let workerUrl = await obtenerPcoWorkerUrl();
+                    if (workerUrl || esEntornoLocal()) {
+                        try {
+                            resumenSync = await ejecutarSyncPcoBackend(workerUrl);
+                            sincronizadoDesdePco = true;
+                        } catch (eWorker) {
+                            console.warn("No se pudo sincronizar vía Worker, leyendo Firestore:", eWorker);
+                        }
+                    }
+                }
+
+                if (!sincronizadoDesdePco) {
+                    let snap = await db.collection('pco_planes').get();
                     planesPcoCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 }
 
@@ -5092,10 +4804,7 @@
                     return;
                 }
 
-                // Identificar el plan único del día
-                planHoyDetectado = encontrarPlanDelDia(planesPcoCache);
-
-                // Recargar dropdown enfocado en el plan de hoy y auto-aplicarlo de inmediato
+                // Recargar dropdown enfocado en el plan de hoy / próximo vigente y auto-aplicarlo
                 await cargarPlanesPcoDropdown(false, true);
 
                 let horaActual = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
@@ -5103,8 +4812,11 @@
                     statusElem.innerText = `Actualizado ${horaActual}`;
                 }
 
-                if (planHoyDetectado) {
-                    showToast(`¡Plan de hoy (${planHoyDetectado.serviceName} - ${planHoyDetectado.dates}) actualizado y cargado!`, "success");
+                if (sincronizadoDesdePco && resumenSync) {
+                    let extra = resumenSync.deleted > 0 ? ` (${resumenSync.deleted} vencidos limpiados)` : '';
+                    showToast(`¡${resumenSync.synced} planes actualizados desde Planning Center${extra}!`, "success");
+                } else if (planHoyDetectado) {
+                    showToast(`¡Plan cargado: ${planHoyDetectado.serviceName} (${planHoyDetectado.dates})!`, "success");
                 } else {
                     showToast("¡Planes actualizados correctamente!", "success");
                 }
@@ -5138,9 +4850,7 @@
                 // Si se fuerza recarga o la caché está vacía, consultar directamente a Firestore
                 if (forzarRecarga || planesPcoCache.length === 0) {
                     let snap = await db.collection('pco_planes').get();
-                    if (!snap.empty) {
-                        planesPcoCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-                    }
+                    planesPcoCache = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
                 }
 
                 if (planesPcoCache.length === 0) {
@@ -5152,31 +4862,42 @@
                 let tiposHabilitados = obtenerTiposServiciosHabilitados();
 
                 // Filtrar según tipos habilitados por el administrador
-                let planesFiltrados = planesPcoCache.filter(p => {
+                let planesPorTipo = planesPcoCache.filter(p => {
                     let serviceName = p.serviceName || '';
                     return tiposHabilitados[serviceName] !== false;
                 });
 
-                // Ordenar planes por fecha
-                let planesOrdenados = [...planesFiltrados].sort((a, b) => {
-                    let fechaA = Date.parse((a.dates || '').replace(/\d+\s*&\s*/, '')) || 0;
-                    let fechaB = Date.parse((b.dates || '').replace(/\d+\s*&\s*/, '')) || 0;
+                // Priorizar únicamente planes vigentes (hoy o futuros) para nunca mostrar servicios vencidos
+                let planesVigentes = planesPorTipo.filter(p => esPlanVigente(p));
+                let planesBase = planesVigentes.length > 0 ? planesVigentes : planesPorTipo;
+
+                // Ordenar cronológicamente de más próximo a más lejano
+                let planesOrdenados = [...planesBase].sort((a, b) => {
+                    let fechaA = parsearFechaPlanInfo(a).startMs || 0;
+                    let fechaB = parsearFechaPlanInfo(b).startMs || 0;
                     return fechaA - fechaB;
                 });
 
-                // Detectar el plan relevante para hoy
+                // Detectar el plan relevante para hoy (o el próximo vigente más cercano)
                 planHoyDetectado = encontrarPlanDelDia(planesOrdenados);
+                let planEsLiteralmenteHoy = planHoyDetectado ? esPlanDeHoy(planHoyDetectado) : false;
 
                 if (btnToggle) {
-                    btnToggle.innerText = mostrarTodosLosPlanesPco ? "Mostrar solo el de hoy" : "Ver todos los planes";
+                    btnToggle.innerText = mostrarTodosLosPlanesPco
+                        ? (planEsLiteralmenteHoy ? "Mostrar solo el de hoy" : "Mostrar próximo servicio")
+                        : "Ver todos los planes";
                 }
                 if (txtModo) {
-                    txtModo.innerHTML = mostrarTodosLosPlanesPco 
-                        ? `Mostrando: <b class="text-indigo-300">Todos los planes</b>`
-                        : `Mostrando: <b class="text-emerald-400">Solo el servicio de hoy</b>`;
+                    if (mostrarTodosLosPlanesPco) {
+                        txtModo.innerHTML = `Mostrando: <b class="text-indigo-300">Todos los planes vigentes (${planesOrdenados.length})</b>`;
+                    } else if (planEsLiteralmenteHoy) {
+                        txtModo.innerHTML = `Mostrando: <b class="text-emerald-400">Solo el servicio de hoy</b>`;
+                    } else if (planHoyDetectado) {
+                        txtModo.innerHTML = `Mostrando: <b class="text-indigo-300">Próximo servicio (${planHoyDetectado.dates || ''})</b>`;
+                    }
                 }
 
-                // Si NO se pidió mostrar todos los planes: MOSTRAR ÚNICAMENTE EL PLAN DE HOY
+                // Si NO se pidió mostrar todos los planes: MOSTRAR ÚNICAMENTE EL PLAN DE HOY / PRÓXIMO
                 if (!mostrarTodosLosPlanesPco && planHoyDetectado) {
                     let camarografos = [];
                     try { camarografos = JSON.parse(planHoyDetectado.camarografosJson || '[]'); } catch (e) { }
@@ -5254,7 +4975,8 @@
                         });
                         let dirInfo = dirParts.length > 0 ? ` • ${dirParts.join(' | ')}` : '';
                         let camsInfo = camarografos.length > 0 ? ` (${camarografos.length} cámaras)` : ' (0 cámaras)';
-                        let esHoyTag = (planHoyDetectado && (p.id === planHoyDetectado.id || p.planId === planHoyDetectado.planId)) ? ' ★ HOY ★ ' : '';
+                        let esDestacado = planHoyDetectado && (p.id === planHoyDetectado.id || p.planId === planHoyDetectado.planId);
+                        let esHoyTag = esDestacado ? (planEsLiteralmenteHoy ? ' ★ HOY ★ ' : ' ★ PRÓXIMO ★ ') : '';
                         let label = `${esHoyTag}${p.dates || ''}${camsInfo}${dirInfo}`;
 
                         html += `<option value="${p.id || p.planId}">${label}</option>`;
@@ -5264,7 +4986,7 @@
 
                 select.innerHTML = html;
 
-                if (valorSeleccionadoPreviamente) {
+                if (valorSeleccionadoPreviamente && planesOrdenados.some(p => (p.id || p.planId) === valorSeleccionadoPreviamente)) {
                     select.value = valorSeleccionadoPreviamente;
                 } else if (planHoyDetectado) {
                     select.value = planHoyDetectado.id || planHoyDetectado.planId;
