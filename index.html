@@ -323,26 +323,26 @@
         </div>
 
         <!-- SEGMENTED NAVIGATION TABS -->
-        <div class="border-t border-white/[0.05] bg-black/20">
+        <div id="topNavBarContainer" class="border-t border-white/[0.05] bg-black/20">
             <div class="max-w-5xl mx-auto px-2 sm:px-6 py-1.5 sm:py-2">
                 <nav class="flex p-1 bg-white/[0.03] border border-white/[0.06] rounded-xl text-xs font-medium space-x-1 overflow-x-auto no-scrollbar scroll-smooth">
                     <button id="tab-dashboard-btn" onclick="switchTab('dashboard')"
-                        class="tab-btn flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 tab-active flex items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
+                        class="tab-btn hidden sm:flex flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 tab-active items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
                         <i class="fas fa-layer-group text-[11px]"></i>
                         <span>Servicios</span>
                     </button>
                     <button id="tab-registro-btn" onclick="switchTab('registro')"
-                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 flex items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
+                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
                         <i class="fas fa-calendar-plus text-[11px]"></i>
                         <span>Planear</span>
                     </button>
                     <button id="tab-estadisticas-btn" onclick="switchTab('estadisticas')"
-                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 flex items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
+                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
                         <i class="fas fa-chart-pie text-[11px]"></i>
                         <span>Estadísticas</span>
                     </button>
                     <button id="tab-equipo-btn" onclick="switchTab('equipo')"
-                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 flex items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
+                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
                         <i class="fas fa-users text-[11px]"></i>
                         <span>Equipo</span>
                     </button>
@@ -366,18 +366,48 @@
 
         <!-- ========================= SECCIÓN: DASHBOARD ========================= -->
         <section id="sec-dashboard" class="space-y-4 animate-fade-in">
-            <!-- Header de Feed -->
-            <div class="flex items-center justify-between pb-1 border-b border-white/[0.06]">
-                <div class="flex items-center space-x-2">
-                    <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                    <h2 class="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-1.5">
-                        <i class="fas fa-film text-xs text-rose-400"></i> Feed de Servicios
-                    </h2>
+            <!-- Tarjeta Resumen Destacada (Próximo / Último Servicio y Tu Cámara) -->
+            <div id="tarjetaServicioDestacado" class="hidden"></div>
+
+            <!-- Header de Feed + Buscador y Filtros Rápidos -->
+            <div class="space-y-2.5 pb-1 border-b border-white/[0.06]">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
+                        <h2 class="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-1.5">
+                            <i class="fas fa-film text-xs text-rose-400"></i> Feed de Servicios
+                        </h2>
+                        <span id="contadorFeedServicios" class="text-[10px] font-mono text-zinc-400 bg-white/[0.05] px-2 py-0.5 rounded-full hidden"></span>
+                    </div>
+                    <button onclick="cargarDatos()" title="Recargar datos" class="text-xs text-zinc-400 hover:text-white flex items-center space-x-1 px-2.5 py-1 rounded-lg hover:bg-white/[0.05] transition">
+                        <i class="fas fa-rotate-right text-[11px]"></i>
+                        <span class="hidden sm:inline">Actualizar</span>
+                    </button>
                 </div>
-                <button onclick="cargarDatos()" title="Recargar datos" class="text-xs text-zinc-400 hover:text-white flex items-center space-x-1 px-2.5 py-1 rounded-lg hover:bg-white/[0.05] transition">
-                    <i class="fas fa-rotate-right text-[11px]"></i>
-                    <span class="hidden sm:inline">Actualizar</span>
-                </button>
+
+                <!-- Buscador + Chips de filtro -->
+                <div class="flex flex-col sm:flex-row gap-2 pb-2">
+                    <div class="relative flex-1">
+                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"><i class="fas fa-magnifying-glass"></i></span>
+                        <input type="text" id="buscarFeedServicios" oninput="renderizarFeedServicios()"
+                            placeholder="Buscar por camarógrafo, director, fecha o nota..."
+                            class="w-full pl-8 pr-8 py-2 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl text-xs text-white placeholder-zinc-500 outline-none transition">
+                        <button type="button" id="btnLimpiarBuscarFeed" onclick="limpiarBusquedaFeed()"
+                            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs p-0.5">
+                            <i class="fas fa-times-circle"></i>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <button type="button" id="chipFiltroTodos" onclick="cambiarModoFiltroFeed('todos')"
+                            class="px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-indigo-500/20 text-indigo-200 border-indigo-500/40">
+                            Todos
+                        </button>
+                        <button type="button" id="chipFiltroMios" onclick="cambiarModoFiltroFeed('mios')"
+                            class="px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-white/[0.03] text-zinc-400 hover:text-white border-white/[0.08]">
+                            <i class="fas fa-user-check mr-1 text-[10px]"></i> Mis servicios
+                        </button>
+                    </div>
+                </div>
             </div>
 
             <!-- Contenedor dinámico de servicios (Posts estilo Instagram) -->
@@ -397,21 +427,10 @@
                         <p class="text-xs text-zinc-400 mt-0.5">Asigna cámaras y operadores para el próximo servicio.</p>
                     </div>
 
-                    <div class="flex items-center space-x-2 w-full sm:w-auto justify-between sm:justify-end flex-wrap gap-2">
-                        <div class="flex items-center space-x-1">
-                            <button type="button" id="btnImportarPlanHeader" onclick="importarPlanServicesDirecto(this)"
-                                class="hidden bg-[#1e1b4b] hover:bg-[#312e81] active:scale-95 text-indigo-200 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-indigo-500/30 flex items-center shadow-sm"
-                                title="Importar automáticamente planes y camarógrafos desde Planning Center">
-                                <i class="fas fa-file-import mr-1.5 text-[11px] text-indigo-400"></i> Importar de Plan (Services)
-                            </button>
-                            <button type="button" id="btnConfigWorkerPco" onclick="abrirModalPlanningCenter()"
-                                class="hidden bg-[#161822] hover:bg-[#24283b] active:scale-95 text-zinc-400 hover:text-indigo-300 px-2 py-1.5 rounded-xl text-xs transition-all border border-white/[0.08] flex items-center shadow-sm"
-                                title="Configurar conexión Cloudflare Worker (Planning Center)">
-                                <i class="fas fa-gear text-[11px]"></i>
-                            </button>
-                        </div>
+                    <div class="flex items-center space-x-2 w-full sm:w-auto justify-end flex-wrap gap-2">
                         <button type="button" onclick="copiarServicioAnterior()"
-                            class="bg-indigo-500/10 hover:bg-indigo-500/20 active:scale-95 text-indigo-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-indigo-500/20 flex items-center">
+                            class="bg-indigo-500/10 hover:bg-indigo-500/20 active:scale-95 text-indigo-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-indigo-500/20 flex items-center"
+                            title="Cargar todo (personas y presets) del último servicio registrado">
                             <i class="fas fa-copy mr-1.5 text-[11px]"></i> Copiar Anterior
                         </button>
                         <button type="button" onclick="limpiarFormularioCompleto()"
@@ -426,7 +445,7 @@
 
                 <input type="hidden" id="regServicioId" value="">
 
-                <!-- SELECTOR RÁPIDO DE PLANES PLANNING CENTER -->
+                <!-- SELECTOR RÁPIDO DE PLANES PLANNING CENTER (UNIFICADO) -->
                 <div class="bg-indigo-950/30 border border-indigo-500/25 rounded-2xl p-3 sm:p-4 space-y-2.5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
                         <div class="flex items-center space-x-2">
@@ -435,12 +454,17 @@
                                 <i class="fas fa-calendar-check mr-1.5 text-indigo-400"></i> Servicios de Planning Center
                             </span>
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-2">
-                            <span id="pcoPlanesStatus" class="text-[10px] sm:text-[11px] text-zinc-400 truncate max-w-[170px] sm:max-w-none">Selecciona el día para cargar</span>
-                            <button type="button" onclick="sincronizarPlanesPcoEnVivo()" id="btnRecargarPlanesPco"
-                                class="bg-indigo-500/15 hover:bg-indigo-500/30 active:scale-95 text-indigo-300 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition flex items-center border border-indigo-500/20 shadow-sm flex-shrink-0"
-                                title="Actualizar y sincronizar planes desde Planning Center">
-                                <i class="fas fa-rotate mr-1 text-[10px]"></i> <span class="hidden xs:inline sm:inline">Actualizar desde Services</span><span class="xs:hidden sm:hidden">Actualizar</span>
+                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5">
+                            <span id="pcoPlanesStatus" class="text-[10px] sm:text-[11px] text-zinc-400 truncate max-w-[150px] sm:max-w-none mr-1">Selecciona el plan</span>
+                            <button type="button" onclick="importarPlanServicesDirecto(this)" id="btnRecargarPlanesPco"
+                                class="bg-[#1e1b4b] hover:bg-[#312e81] active:scale-95 text-indigo-100 hover:text-white px-3 py-1.5 rounded-xl text-[11px] font-semibold transition flex items-center border border-indigo-500/35 shadow-sm flex-shrink-0"
+                                title="Traer planes nuevos y camarógrafos en vivo desde Planning Center">
+                                <i class="fas fa-rotate mr-1.5 text-[10px] text-indigo-300"></i> <span>Sincronizar Services</span>
+                            </button>
+                            <button type="button" id="btnConfigWorkerPco" onclick="abrirModalPlanningCenter()"
+                                class="hidden bg-[#161822] hover:bg-[#24283b] active:scale-95 text-zinc-400 hover:text-indigo-300 px-2 py-1.5 rounded-xl text-xs transition-all border border-white/[0.08] flex items-center shadow-sm flex-shrink-0"
+                                title="Configurar conexión Cloudflare Worker (Planning Center)">
+                                <i class="fas fa-gear text-[11px]"></i>
                             </button>
                         </div>
                     </div>
@@ -601,7 +625,7 @@
 
                 <!-- PASO 3: Asignación y Presets -->
                 <div class="space-y-3.5">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 pt-2">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-2.5 pt-2">
                         <div>
                             <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center space-x-1.5">
                                 <span class="w-4 h-4 rounded-full bg-white/10 text-white flex items-center justify-center text-[10px] font-mono">3</span>
@@ -609,10 +633,22 @@
                             </h3>
                             <p class="text-[11px] text-zinc-400 mt-0.5"><span class="text-rose-400 font-bold">*</span> F y Kelvin deben estar llenos en todas las cámaras activas</p>
                         </div>
-                        <button type="button" onclick="sugerirRotacion()"
-                            class="w-full sm:w-auto bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 text-emerald-300 hover:text-white px-3.5 py-2 rounded-xl text-xs font-semibold transition border border-emerald-500/20 flex items-center justify-center">
-                            <i class="fas fa-wand-magic-sparkles mr-1.5 text-emerald-400"></i> Sugerir Rotación Inteligente
-                        </button>
+                        <div class="flex flex-wrap items-center gap-1.5 w-full lg:w-auto">
+                            <button type="button" onclick="sugerirRotacion()"
+                                class="flex-1 sm:flex-initial bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 text-emerald-300 hover:text-white px-3 py-2 rounded-xl text-[11px] font-semibold transition border border-emerald-500/20 flex items-center justify-center">
+                                <i class="fas fa-wand-magic-sparkles mr-1.5 text-emerald-400"></i> Sugerir Rotación
+                            </button>
+                            <button type="button" onclick="copiarSoloPresetsAnterior()"
+                                class="flex-1 sm:flex-initial bg-indigo-500/10 hover:bg-indigo-500/20 active:scale-95 text-indigo-300 hover:text-white px-3 py-2 rounded-xl text-[11px] font-semibold transition border border-indigo-500/20 flex items-center justify-center"
+                                title="Copia solo ISO, F y Kelvin del último servicio sin cambiar a los camarógrafos de hoy">
+                                <i class="fas fa-sliders mr-1.5 text-indigo-400"></i> Traer Presets (F/ISO/K)
+                            </button>
+                            <button type="button" onclick="aplicarPresetsCam1ATodas()"
+                                class="flex-1 sm:flex-initial bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 text-zinc-300 hover:text-white px-3 py-2 rounded-xl text-[11px] font-semibold transition border border-white/[0.08] flex items-center justify-center"
+                                title="Copia el ISO, F y Kelvin de CAM 1 a todas las demás cámaras activas">
+                                <i class="fas fa-clone mr-1.5 text-zinc-400"></i> CAM 1 → Todas
+                            </button>
+                        </div>
                     </div>
 
                     <!-- Datalist para selección rápida de ISO -->
@@ -646,8 +682,11 @@
                         class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-3 text-xs sm:text-sm text-white outline-none transition resize-none"></textarea>
                 </div>
 
+                <!-- Resumen inteligente antes de Guardar -->
+                <div id="checklistPreGuardar" class="rounded-xl p-3 border border-white/[0.06] bg-black/25 text-xs space-y-1.5"></div>
+
                 <!-- Botón Principal Guardar -->
-                <div class="pt-2">
+                <div class="pt-1">
                     <button onclick="guardarServicio()" id="btnGuardar"
                         class="w-full bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-brand-500/20 transition-all text-sm tracking-wide flex items-center justify-center space-x-2">
                         <i class="fas fa-check"></i>
@@ -734,7 +773,7 @@
                         </h3>
                         <span class="text-[11px] text-zinc-500">Haz clic en los tags para activar roles</span>
                     </div>
-                    <div class="flex items-center space-x-2">
+                    <div class="flex items-center flex-wrap gap-2">
                         <button type="button" onclick="recargarMiembrosDesdeFirestore()" title="Actualizar lista de miembros desde la base de datos"
                             class="bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/20 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center shadow-sm">
                             <i class="fas fa-rotate mr-1 text-[10px]"></i> Recargar
@@ -748,6 +787,12 @@
                             <i class="fas fa-cloud-arrow-down mr-1.5 text-indigo-400"></i> Sincronizar Planning Center
                         </button>
                     </div>
+                </div>
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"><i class="fas fa-magnifying-glass"></i></span>
+                    <input type="text" id="buscarMiembroEquipo" oninput="renderizarDirectorioMiembros()"
+                        placeholder="Buscar miembro por nombre o rol (ej: director, capacitación)..."
+                        class="w-full pl-8 pr-3 py-2 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl text-xs text-white placeholder-zinc-500 outline-none transition">
                 </div>
                 <div id="listaDirectorioGeneral" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
             </div>
@@ -867,8 +912,8 @@
 
     </main>
 
-    <!-- ========================= BARRA DE NAVEGACIÓN INFERIOR ESTILO INSTAGRAM ========================= -->
-    <nav id="igBottomNav" class="hidden fixed bottom-0 inset-x-0 bg-[#090a0f]/95 backdrop-blur-xl border-t border-white/[0.08] z-40 safe-bottom shadow-2xl transition-all duration-300">
+    <!-- ========================= BARRA DE NAVEGACIÓN INFERIOR (SOLO MÓVIL) ========================= -->
+    <nav id="igBottomNav" class="hidden sm:hidden fixed bottom-0 inset-x-0 bg-[#090a0f]/95 backdrop-blur-xl border-t border-white/[0.08] z-40 safe-bottom shadow-2xl transition-all duration-300">
         <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-around">
             <!-- Inicio (Feed de Servicios) -->
             <button id="igNav-dashboard" onclick="switchTab('dashboard')" class="flex flex-col items-center justify-center w-12 h-12 text-white transition active:scale-90" title="Feed de Servicios">
@@ -877,13 +922,13 @@
             </button>
 
             <!-- Métricas / Estadísticas -->
-            <button id="igNav-estadisticas" onclick="switchTab('estadisticas')" class="flex flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90" title="Estadísticas">
+            <button id="igNav-estadisticas" onclick="switchTab('estadisticas')" class="hidden flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90" title="Estadísticas">
                 <i class="far fa-chart-bar text-lg"></i>
                 <span class="text-[9px] font-medium tracking-tight mt-0.5">Métricas</span>
             </button>
 
             <!-- Botón Central Destacado (+) Planear -->
-            <button onclick="switchTab('registro')" class="relative -top-2 flex flex-col items-center justify-center transition active:scale-90 group" title="Planear Nuevo Servicio">
+            <button id="igNav-registro" onclick="switchTab('registro')" class="hidden relative -top-2 flex-col items-center justify-center transition active:scale-90 group" title="Planear Nuevo Servicio">
                 <div class="w-12 h-12 rounded-full p-[2px] ig-gradient-border shadow-lg shadow-rose-600/30 flex items-center justify-center">
                     <div class="w-full h-full rounded-full bg-[#090a0f] flex items-center justify-center text-white group-hover:bg-gradient-to-tr group-hover:from-amber-500 group-hover:to-rose-600 transition">
                         <i class="fas fa-plus text-base font-black"></i>
@@ -893,7 +938,7 @@
             </button>
 
             <!-- Equipo (Directorio) -->
-            <button id="igNav-equipo" onclick="switchTab('equipo')" class="flex flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90" title="Equipo y Voluntarios">
+            <button id="igNav-equipo" onclick="switchTab('equipo')" class="hidden flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90" title="Equipo y Voluntarios">
                 <i class="far fa-user text-lg"></i>
                 <span class="text-[9px] font-medium tracking-tight mt-0.5">Equipo</span>
             </button>
@@ -1584,6 +1629,24 @@
                 if (e.key === 'Enter') ejecutarLogin();
             });
 
+            // Al elegir usuario en el Login, enfocar automáticamente el campo PIN
+            let selLoginUsr = document.getElementById('loginUsuarioSelect');
+            if (selLoginUsr) {
+                selLoginUsr.addEventListener('change', function() {
+                    if (this.value) {
+                        let pinEl = document.getElementById('loginPinInput');
+                        if (pinEl) pinEl.focus();
+                    }
+                });
+            }
+
+            // Actualizar checklist en vivo al editar cualquier campo en Planear
+            let secRegistro = document.getElementById('sec-registro');
+            if (secRegistro) {
+                secRegistro.addEventListener('input', () => actualizarChecklistServicio());
+                secRegistro.addEventListener('change', () => actualizarChecklistServicio());
+            }
+
             // Verificar si hay sesión guardada en localStorage
             verificarSesionGuardada();
         };
@@ -1615,8 +1678,18 @@
                 select.innerHTML = html;
             };
 
-            // Mostrar inmediatamente en pantalla
+            let ultimoUsuarioGuardado = localStorage.getItem('pasmedia_last_user') || '';
+
+            // Mostrar inmediatamente en pantalla y preseleccionar último usuario
             renderOptions(listaInicial);
+            if (ultimoUsuarioGuardado && Array.from(select.options).some(o => o.value === ultimoUsuarioGuardado)) {
+                select.value = ultimoUsuarioGuardado;
+                let loginScr = document.getElementById('loginScreen');
+                let pinEl = document.getElementById('loginPinInput');
+                if (loginScr && !loginScr.classList.contains('hidden') && pinEl && !localStorage.getItem('media_session')) {
+                    setTimeout(() => pinEl.focus(), 120);
+                }
+            }
 
             // 2. En segundo plano, verificar con Firestore por si se añadió un nuevo usuario
             try {
@@ -1634,9 +1707,11 @@
                 });
 
                 if (usuariosRemotos.length > 0) {
-                    let valActual = select.value;
+                    let valActual = select.value || ultimoUsuarioGuardado;
                     renderOptions(usuariosRemotos);
-                    if (valActual) select.value = valActual;
+                    if (valActual && Array.from(select.options).some(o => o.value === valActual)) {
+                        select.value = valActual;
+                    }
                     localStorage.setItem('usuarios_sistema_cache', JSON.stringify(usuariosRemotos));
                 }
             } catch (err) {
@@ -1683,8 +1758,9 @@
                     // Registrar en auditoría
                     logAuditoriaFirestore(res.usuario, res.rol, "Inicio de Sesión", "Ingreso exitoso al sistema");
 
-                    // Guardar sesión en localStorage para persistencia
+                    // Guardar sesión y recordar último usuario en este dispositivo
                     localStorage.setItem('media_session', JSON.stringify(currentUser));
+                    localStorage.setItem('pasmedia_last_user', res.usuario);
 
                     // Desbloquear inmediatamente si hay datos en caché (0ms de espera)
                     let cacheStr = localStorage.getItem('media_app_cache_v2');
@@ -1722,7 +1798,7 @@
             document.getElementById('mainAppHeader').classList.remove('hidden');
             let mainCont = document.getElementById('mainAppContainer');
             mainCont.classList.remove('hidden');
-            mainCont.classList.add('pb-24'); // Espacio para que la barra inferior de Instagram no tape contenido
+            mainCont.classList.add('pb-24', 'sm:pb-8'); // Espacio inferior solo necesario en móvil
 
             let igNav = document.getElementById('igBottomNav');
             if (igNav) igNav.classList.remove('hidden');
@@ -2184,7 +2260,164 @@
             kb.value = ka;
             fb.classList.remove('input-val-error', '!border-rose-500', '!ring-rose-500/50', '!ring-1');
             kb.classList.remove('input-val-error', '!border-rose-500', '!ring-rose-500/50', '!ring-1');
+            actualizarChecklistServicio();
             showToast(`Preset A copiado a Preset B en Cámara ${num}`);
+        }
+
+        function copiarSoloPresetsAnterior() {
+            let historial = appData && appData.rawServicios ? appData.rawServicios : [];
+            if (historial.length === 0) {
+                showToast("No hay servicios anteriores registrados para copiar presets.", "error");
+                return;
+            }
+
+            let ultimoServicio = [...historial].reverse().find(s =>
+                [1, 2, 3, 4, 5, 6].some(i => s[`cam${i}`] && (s[`cam${i}`].f_a || s[`cam${i}`].k_a || s[`cam${i}`].iso))
+            );
+            if (!ultimoServicio) {
+                showToast("El servicio anterior no tiene presets de F/ISO/Kelvin guardados.", "info");
+                return;
+            }
+
+            // Buscar un preset de respaldo por si hoy hay más cámaras activas que en el último servicio
+            let fallbackCam = null;
+            for (let i = 1; i <= 6; i++) {
+                let c = ultimoServicio[`cam${i}`];
+                if (c && (c.f_a || c.k_a)) fallbackCam = c;
+            }
+
+            let copiadas = 0;
+            for (let i = 1; i <= 6; i++) {
+                let chk = document.getElementById(`chkActiva${i}`);
+                if (!chk || !chk.checked) continue;
+
+                let fuente = ultimoServicio[`cam${i}`];
+                if (!fuente || (!fuente.f_a && !fuente.k_a && !fuente.iso)) {
+                    fuente = fallbackCam;
+                }
+                if (!fuente) continue;
+
+                let isoInput = document.getElementById(`regCam${i}_iso`);
+                if (isoInput) isoInput.value = fuente.iso || '';
+                document.getElementById(`regCam${i}_fa`).value = fuente.f_a || '';
+                document.getElementById(`regCam${i}_ka`).value = fuente.k_a || '';
+                document.getElementById(`regCam${i}_fb`).value = fuente.f_b || fuente.f_a || '';
+                document.getElementById(`regCam${i}_kb`).value = fuente.k_b || fuente.k_a || '';
+                copiadas++;
+            }
+
+            actualizarChecklistServicio();
+            showToast(`¡Presets (ISO/F/K) copiados del último servicio a ${copiadas} cámaras activas!`, "success");
+        }
+
+        function aplicarPresetsCam1ATodas() {
+            let iso1 = (document.getElementById('regCam1_iso')?.value || '').trim();
+            let fa1 = (document.getElementById('regCam1_fa')?.value || '').trim();
+            let ka1 = (document.getElementById('regCam1_ka')?.value || '').trim();
+            let fb1 = (document.getElementById('regCam1_fb')?.value || '').trim();
+            let kb1 = (document.getElementById('regCam1_kb')?.value || '').trim();
+
+            if (!iso1 && !fa1 && !ka1 && !fb1 && !kb1) {
+                showToast("Primero llena al menos un parámetro (ISO, F o Kelvin) en Cámara 1.", "info");
+                irACampoServicio('regCam1_fa');
+                return;
+            }
+
+            let actualizadas = 0;
+            for (let i = 2; i <= 6; i++) {
+                let chk = document.getElementById(`chkActiva${i}`);
+                if (!chk || !chk.checked) continue;
+
+                let isoInput = document.getElementById(`regCam${i}_iso`);
+                if (isoInput && iso1) isoInput.value = iso1;
+                if (fa1) document.getElementById(`regCam${i}_fa`).value = fa1;
+                if (ka1) document.getElementById(`regCam${i}_ka`).value = ka1;
+                if (fb1 || fa1) document.getElementById(`regCam${i}_fb`).value = fb1 || fa1;
+                if (kb1 || ka1) document.getElementById(`regCam${i}_kb`).value = kb1 || ka1;
+                actualizadas++;
+            }
+
+            actualizarChecklistServicio();
+            showToast(`Presets de Cámara 1 aplicados a ${actualizadas} cámara(s) activa(s).`, "success");
+        }
+
+        function irACampoServicio(elementId) {
+            let el = document.getElementById(elementId);
+            if (!el) return;
+            try {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.focus();
+                el.classList.add('!border-amber-400', '!ring-1', '!ring-amber-400/50');
+                setTimeout(() => el.classList.remove('!border-amber-400', '!ring-1', '!ring-amber-400/50'), 1800);
+            } catch (e) {}
+        }
+
+        function actualizarChecklistServicio() {
+            let box = document.getElementById('checklistPreGuardar');
+            if (!box) return;
+
+            let pendientes = [];
+            let fechaVal = (document.getElementById('regFecha')?.value || '').trim();
+            let realizadorVal = (document.getElementById('regRealizador')?.value || '').trim();
+            let switcherVal = (document.getElementById('regSwitcher')?.value || '').trim();
+
+            if (!fechaVal) pendientes.push({ label: 'Fecha del servicio', target: 'regFecha' });
+            if (!realizadorVal && !switcherVal) pendientes.push({ label: 'Realizador o Switcher', target: 'regRealizador' });
+
+            let activas = [];
+            for (let i = 1; i <= 6; i++) {
+                let chk = document.getElementById(`chkActiva${i}`);
+                if (chk && chk.checked) activas.push(i);
+            }
+
+            if (activas.length === 0) {
+                pendientes.push({ label: 'Activar al menos 1 cámara', target: 'chkActiva1' });
+            } else {
+                for (let i of activas) {
+                    let asig = (document.getElementById(`regCam${i}_asig`)?.value || '').trim();
+                    let fa = (document.getElementById(`regCam${i}_fa`)?.value || '').trim();
+                    let ka = (document.getElementById(`regCam${i}_ka`)?.value || '').trim();
+                    let fb = (document.getElementById(`regCam${i}_fb`)?.value || '').trim();
+                    let kb = (document.getElementById(`regCam${i}_kb`)?.value || '').trim();
+
+                    if (!asig) pendientes.push({ label: `Asignar CAM ${i}`, target: `regCam${i}_asig` });
+                    if (!fa) pendientes.push({ label: `F (A) CAM ${i}`, target: `regCam${i}_fa` });
+                    if (!ka) pendientes.push({ label: `Kelvin (A) CAM ${i}`, target: `regCam${i}_ka` });
+                    if (!fb) pendientes.push({ label: `F (B) CAM ${i}`, target: `regCam${i}_fb` });
+                    if (!kb) pendientes.push({ label: `Kelvin (B) CAM ${i}`, target: `regCam${i}_kb` });
+                }
+            }
+
+            if (pendientes.length === 0) {
+                box.className = 'rounded-xl p-3 border border-emerald-500/30 bg-emerald-500/10 text-xs flex items-center justify-between gap-2';
+                box.innerHTML = `
+                    <div class="flex items-center space-x-2 text-emerald-300 font-semibold">
+                        <i class="fas fa-circle-check text-emerald-400"></i>
+                        <span>Todo listo para guardar (${activas.length} cámara${activas.length === 1 ? '' : 's'} completa${activas.length === 1 ? '' : 's'})</span>
+                    </div>
+                    <span class="text-[10px] font-mono text-emerald-400/80 hidden sm:inline">✓ Validado</span>
+                `;
+            } else {
+                let visibles = pendientes.slice(0, 5);
+                let restantes = pendientes.length - visibles.length;
+                let chips = visibles.map(p =>
+                    `<button type="button" onclick="irACampoServicio('${p.target}')" class="px-2 py-0.5 rounded-lg bg-amber-500/15 hover:bg-amber-500/30 text-amber-200 border border-amber-500/30 text-[10px] font-medium transition active:scale-95">${p.label}</button>`
+                ).join('');
+                if (restantes > 0) {
+                    chips += `<span class="text-[10px] text-amber-300/70 font-mono px-1">+${restantes} más</span>`;
+                }
+
+                box.className = 'rounded-xl p-3 border border-amber-500/25 bg-amber-500/[0.06] text-xs space-y-2';
+                box.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-amber-300 font-semibold flex items-center gap-1.5 text-[11px]">
+                            <i class="fas fa-list-check text-amber-400"></i>
+                            Falta completar (${pendientes.length}) — toca un campo para ir directo:
+                        </span>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${chips}</div>
+                `;
+            }
         }
 
         function copiarServicioAnterior() {
@@ -2238,6 +2471,7 @@
                 }
             }
 
+            actualizarChecklistServicio();
             showToast("¡Configuración y equipo del último servicio copiados!", "success");
         }
 
@@ -2268,6 +2502,7 @@
                     document.getElementById(`regCam${i}_fb`).value = "";
                     document.getElementById(`regCam${i}_kb`).value = "";
                 }
+                actualizarChecklistServicio();
                 showToast("Formulario restablecido.");
             }
         }
@@ -2287,80 +2522,223 @@
                 document.getElementById(`regCam${num}_fb`).value = "";
                 document.getElementById(`regCam${num}_kb`).value = "";
             }
+            actualizarChecklistServicio();
         }
 
-        function renderApp(data) {
-            appData = data;
-            if (!appData.miembros) appData.miembros = [];
+        let filtroFeedModo = 'todos';
 
-            let btnPlanear = document.getElementById('tab-registro-btn');
-            let btnStats = document.getElementById('tab-estadisticas-btn');
-            let btnEquipo = document.getElementById('tab-equipo-btn');
-            let btnUsuarios = document.getElementById('tab-usuarios-btn');
-            let btnAuditoria = document.getElementById('tab-auditoria-btn');
-
-            let btnImportarHeader = document.getElementById('btnImportarPlanHeader');
-            let btnConfigWorker = document.getElementById('btnConfigWorkerPco');
-            let btnDepurar = document.getElementById('btnDepurarDirectorio');
-            if (userRole === 'admin') {
-                btnPlanear.classList.remove('hidden');
-                btnStats.classList.remove('hidden');
-                btnEquipo.classList.remove('hidden');
-                if (btnUsuarios) btnUsuarios.classList.remove('hidden');
-                btnAuditoria.classList.remove('hidden');
-                if (btnImportarHeader) btnImportarHeader.classList.remove('hidden');
-                if (btnConfigWorker) btnConfigWorker.classList.remove('hidden');
-                if (btnDepurar) btnDepurar.classList.remove('hidden');
-            } else if (userRole === 'director') {
-                btnPlanear.classList.remove('hidden');
-                btnStats.classList.remove('hidden');
-                btnEquipo.classList.add('hidden');
-                if (btnUsuarios) btnUsuarios.classList.add('hidden');
-                btnAuditoria.classList.add('hidden');
-                if (btnImportarHeader) btnImportarHeader.classList.remove('hidden');
-                if (btnConfigWorker) btnConfigWorker.classList.add('hidden');
-                if (btnDepurar) btnDepurar.classList.add('hidden');
-                if (!document.getElementById('sec-equipo').classList.contains('hidden') || 
-                    !document.getElementById('sec-usuarios').classList.contains('hidden') ||
-                    !document.getElementById('sec-auditoria').classList.contains('hidden')) {
-                    switchTab('dashboard');
+        function cambiarModoFiltroFeed(modo) {
+            filtroFeedModo = modo === 'mios' ? 'mios' : 'todos';
+            let chipTodos = document.getElementById('chipFiltroTodos');
+            let chipMios = document.getElementById('chipFiltroMios');
+            if (chipTodos && chipMios) {
+                if (filtroFeedModo === 'todos') {
+                    chipTodos.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-indigo-500/20 text-indigo-200 border-indigo-500/40';
+                    chipMios.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-white/[0.03] text-zinc-400 hover:text-white border-white/[0.08]';
+                } else {
+                    chipMios.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-indigo-500/20 text-indigo-200 border-indigo-500/40';
+                    chipTodos.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-white/[0.03] text-zinc-400 hover:text-white border-white/[0.08]';
                 }
-            } else {
-                btnPlanear.classList.add('hidden');
-                btnStats.classList.add('hidden');
-                btnEquipo.classList.add('hidden');
-                if (btnUsuarios) btnUsuarios.classList.add('hidden');
-                btnAuditoria.classList.add('hidden');
-                if (btnImportarHeader) btnImportarHeader.classList.add('hidden');
-                if (btnConfigWorker) btnConfigWorker.classList.add('hidden');
-                if (btnDepurar) btnDepurar.classList.add('hidden');
-                if (!document.getElementById('sec-dashboard').classList.contains('hidden') === false) switchTab('dashboard');
+            }
+            renderizarFeedServicios();
+        }
+
+        function limpiarBusquedaFeed() {
+            let input = document.getElementById('buscarFeedServicios');
+            if (input) input.value = '';
+            renderizarFeedServicios();
+        }
+
+        function renderizarTarjetaServicioDestacado() {
+            let box = document.getElementById('tarjetaServicioDestacado');
+            if (!box || !appData) return;
+
+            let userName = (currentUser && currentUser.nombre) ? currentUser.nombre.trim().toLowerCase() : '';
+            let now = new Date();
+            let hoyIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+
+            let servicioHoy = (appData.servicios || []).find(s => s.fecha && s.fecha.startsWith(hoyIso));
+            let ultimoServicio = (appData.servicios && appData.servicios.length > 0) ? appData.servicios[0] : null;
+
+            // Buscar también próximo plan vigente en Planning Center
+            let planProximo = null;
+            if (Array.isArray(planesPcoCache) && planesPcoCache.length > 0) {
+                let tiposHabilitados = obtenerTiposServiciosHabilitados();
+                let vigentes = planesPcoCache
+                    .filter(p => tiposHabilitados[p.serviceName || ''] !== false && esPlanVigente(p, now))
+                    .sort((a, b) => (parsearFechaPlanInfo(a).startMs || 0) - (parsearFechaPlanInfo(b).startMs || 0));
+                if (vigentes.length > 0) planProximo = encontrarPlanDelDia(vigentes);
             }
 
-            // Render Dashboard con tarjetas estilo POST DE INSTAGRAM
-            let htmlServicios = '';
+            // Prioridad 1: Servicio publicado HOY
+            if (servicioHoy) {
+                let miRolHoy = '';
+                let camsHtml = '';
+                for (let i = 1; i <= 6; i++) {
+                    let c = servicioHoy[`cam${i}`];
+                    if (!c || !c.asig) continue;
+                    let esMio = userName && c.asig.toLowerCase() === userName;
+                    if (esMio) miRolHoy = `Cámara ${i}`;
+                    camsHtml += `<span class="px-2 py-1 rounded-lg text-[11px] font-medium border ${esMio ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40 font-bold' : 'bg-white/[0.04] text-zinc-200 border-white/[0.08]'}"><span class="font-mono text-[10px] ${esMio ? 'text-emerald-300' : 'text-indigo-400'} mr-1">C${i}</span>${c.asig}</span>`;
+                }
+                let dir = (servicioHoy.realizador && servicioHoy.realizador !== 'Sin Director') ? servicioHoy.realizador : (servicioHoy.director || '');
+                if (!miRolHoy && userName && dir.toLowerCase() === userName) miRolHoy = 'Realizador / Director';
+                if (!miRolHoy && userName && (servicioHoy.switcher || '').toLowerCase() === userName) miRolHoy = 'Switcher';
 
-            if (data.servicios.length === 0) {
+                box.className = 'surface-card bg-gradient-to-br from-indigo-950/60 via-[#131624] to-emerald-950/30 border border-indigo-500/30 rounded-2xl p-4 space-y-3 shadow-lg';
+                box.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300">Servicio de Hoy · ${formatearFechaLimpia(servicioHoy.fecha)}</span>
+                        </div>
+                        <button type="button" onclick="resaltarYScrollServicio('${servicioHoy.id}')" class="text-[11px] font-semibold text-indigo-300 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] px-2.5 py-1 rounded-lg transition">
+                            Ver presets <i class="fas fa-arrow-down ml-1 text-[9px]"></i>
+                        </button>
+                    </div>
+                    ${miRolHoy ? `<div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs text-emerald-200 font-semibold flex items-center gap-2"><i class="fas fa-video text-emerald-400"></i><span>Hoy te toca: <b class="text-white">${miRolHoy}</b></span></div>` : ''}
+                    <div class="flex flex-wrap gap-1.5">${camsHtml}</div>
+                    ${(dir || servicioHoy.switcher) ? `<div class="text-[11px] text-zinc-400 flex flex-wrap gap-x-4 gap-y-1 pt-0.5">${dir ? `<span><b class="text-indigo-300">Director:</b> ${dir}</span>` : ''}${servicioHoy.switcher ? `<span><b class="text-purple-300">Switcher:</b> ${servicioHoy.switcher}</span>` : ''}</div>` : ''}
+                `;
+                box.classList.remove('hidden');
+                return;
+            }
+
+            // Prioridad 2: Próximo plan en Planning Center (aún no publicado hoy)
+            if (planProximo) {
+                let cams = [];
+                let dirs = [];
+                try { cams = JSON.parse(planProximo.camarografosJson || '[]'); } catch (e) {}
+                try { dirs = JSON.parse(planProximo.directoresJson || '[]'); } catch (e) {}
+
+                let miAsignacionPco = '';
+                if (userName) {
+                    let matchDir = dirs.find(d => (d.name || '').toLowerCase() === userName);
+                    let matchCam = cams.find(c => (c.name || '').toLowerCase() === userName);
+                    if (matchDir) miAsignacionPco = matchDir.position || 'Dirección';
+                    else if (matchCam) miAsignacionPco = matchCam.position || 'Cámaras';
+                }
+
+                let chipsEquipo = cams.map(c => {
+                    let esMio = userName && (c.name || '').toLowerCase() === userName;
+                    return `<span class="px-2 py-1 rounded-lg text-[11px] border ${esMio ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40 font-bold' : 'bg-white/[0.04] text-zinc-200 border-white/[0.08]'}">${c.name}</span>`;
+                }).join('');
+
+                let dirTxt = dirs.map(d => `${d.position ? d.position + ': ' : ''}${d.name}`).join(' · ');
+                let esHoy = esPlanDeHoy(planProximo, now);
+                let puedePlanear = (userRole === 'admin' || userRole === 'director');
+
+                box.className = 'surface-card bg-gradient-to-br from-indigo-950/50 via-[#131624] to-purple-950/30 border border-indigo-500/25 rounded-2xl p-4 space-y-2.5 shadow-lg';
+                box.innerHTML = `
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="w-2 h-2 rounded-full ${esHoy ? 'bg-emerald-400' : 'bg-indigo-400'} animate-pulse"></span>
+                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-300">
+                                ${esHoy ? 'Servicio de Hoy (Services)' : 'Próximo Servicio (Services)'} · ${planProximo.serviceName} (${planProximo.dates})
+                            </span>
+                        </div>
+                        ${puedePlanear ? `<button type="button" onclick="switchTab('registro')" class="text-[11px] font-semibold text-white bg-brand-600 hover:bg-brand-500 px-3 py-1 rounded-lg transition shadow-sm"><i class="fas fa-calendar-plus mr-1 text-[10px]"></i> Planear</button>` : ''}
+                    </div>
+                    ${miAsignacionPco ? `<div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs text-emerald-200 font-semibold flex items-center gap-2"><i class="fas fa-star text-emerald-400"></i><span>Estás asignado/a en este servicio: <b class="text-white">${miAsignacionPco}</b></span></div>` : ''}
+                    ${chipsEquipo ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[10px] font-mono text-zinc-400 uppercase mr-1">Equipo (${cams.length}):</span>${chipsEquipo}</div>` : '<p class="text-[11px] text-zinc-400">Aún no hay camarógrafos asignados en este plan.</p>'}
+                    ${dirTxt ? `<div class="text-[11px] text-zinc-400"><i class="fas fa-video text-indigo-400 mr-1 text-[10px]"></i>${dirTxt}</div>` : ''}
+                `;
+                box.classList.remove('hidden');
+                return;
+            }
+
+            // Prioridad 3: Último servicio registrado si no hay plan PCO cargado
+            if (ultimoServicio) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.add('hidden');
+        }
+
+        function renderizarFeedServicios() {
+            let contenedor = document.getElementById('listaServicios');
+            if (!contenedor || !appData) return;
+
+            let todos = Array.isArray(appData.servicios) ? appData.servicios : [];
+            let queryInput = document.getElementById('buscarFeedServicios');
+            let query = (queryInput ? queryInput.value : '').toLowerCase().trim();
+            let btnLimpiar = document.getElementById('btnLimpiarBuscarFeed');
+            if (btnLimpiar) btnLimpiar.classList.toggle('hidden', !query);
+
+            let userName = (currentUser && currentUser.nombre) ? currentUser.nombre.trim().toLowerCase() : '';
+
+            let filtrados = todos.filter(s => {
+                if (filtroFeedModo === 'mios' && userName) {
+                    let participa = false;
+                    for (let i = 1; i <= 6; i++) {
+                        let c = s[`cam${i}`];
+                        if (c && ((c.asig || '').toLowerCase() === userName || (c.capacitador || '').toLowerCase() === userName)) {
+                            participa = true;
+                            break;
+                        }
+                    }
+                    if (!participa) {
+                        let lideres = [s.realizador, s.switcher, s.director, s.registradoPor].map(v => (v || '').toLowerCase());
+                        participa = lideres.includes(userName);
+                    }
+                    if (!participa) return false;
+                }
+
+                if (!query) return true;
+                let partes = [
+                    s.fecha || '',
+                    formatearFechaLimpia(s.fecha || ''),
+                    s.realizador || '',
+                    s.switcher || '',
+                    s.director || '',
+                    s.registradoPor || '',
+                    s.tipoServicio || '',
+                    s.comentarios || ''
+                ];
+                for (let i = 1; i <= 6; i++) {
+                    let c = s[`cam${i}`];
+                    if (c) {
+                        if (c.asig) partes.push(c.asig);
+                        if (c.capacitador) partes.push(c.capacitador);
+                    }
+                }
+                return partes.join(' ').toLowerCase().includes(query);
+            });
+
+            let badgeCount = document.getElementById('contadorFeedServicios');
+            if (badgeCount) {
+                if (query || filtroFeedModo === 'mios') {
+                    badgeCount.innerText = `${filtrados.length} de ${todos.length}`;
+                    badgeCount.classList.remove('hidden');
+                } else if (todos.length > 0) {
+                    badgeCount.innerText = `${todos.length}`;
+                    badgeCount.classList.remove('hidden');
+                } else {
+                    badgeCount.classList.add('hidden');
+                }
+            }
+
+            let htmlServicios = '';
+            if (filtrados.length === 0) {
                 htmlServicios = `
-                    <div class="surface-card p-12 text-center text-zinc-500 text-xs rounded-2xl">
-                        <i class="fas fa-camera-retro text-3xl mb-2 text-zinc-600 block"></i>
-                        No hay servicios registrados aún en el feed.
+                    <div class="surface-card p-10 text-center text-zinc-400 text-xs rounded-2xl space-y-2">
+                        <i class="fas fa-camera-retro text-3xl text-zinc-600 block"></i>
+                        <p>${todos.length === 0 ? 'No hay servicios registrados aún en el feed.' : 'No se encontraron servicios con ese filtro.'}</p>
+                        ${(query || filtroFeedModo === 'mios') ? `<button type="button" onclick="limpiarBusquedaFeed(); cambiarModoFiltroFeed('todos');" class="text-indigo-400 hover:text-indigo-300 underline text-xs">Ver todos los servicios</button>` : ''}
                     </div>`;
             } else {
-                data.servicios.forEach((s) => {
+                filtrados.forEach((s) => {
                     let puedeEditar = (userRole === 'admin' || userRole === 'director');
                     let fechaFormateada = formatearFechaLimpia(s.fecha);
 
                     let likesArr = Array.isArray(s.likes) ? s.likes : [];
                     let yaDioLike = currentUser && likesArr.includes(currentUser.nombre);
 
-                    // Autor del post = quien llenó el formulario (registradoPor), NO el realizador/director asignado
                     let autorPost = s.registradoPor || s.realizador || s.director || 'Pas Media';
                     if (autorPost === 'Sin Director') autorPost = s.realizador || s.director || 'Pas Media';
                     let handleAutor = autorPost.toLowerCase().replace(/[^a-z0-9_]/g, '_');
                     let inicialAutor = autorPost.charAt(0).toUpperCase();
 
-                    // Director/Realizador asignado (rol técnico, puede ser diferente a quien llenó)
                     let directorAsignado = (s.realizador && s.realizador !== 'Sin Director') ? s.realizador : (s.director && s.director !== 'Sin Director' ? s.director : '');
                     let llenadoPor = s.registradoPor || '';
                     let esCreador = llenadoPor && autorPost.toLowerCase() === llenadoPor.toLowerCase();
@@ -2371,7 +2749,6 @@
                         <!-- POST HEADER (Estilo Instagram) -->
                         <div class="p-3 sm:p-4 flex items-center justify-between border-b border-white/[0.05]">
                             <div class="flex items-center space-x-3 min-w-0">
-                                <!-- Avatar con Instagram Story Ring -->
                                 <div class="w-10 h-10 rounded-full p-[2px] ig-gradient-border flex-shrink-0 flex items-center justify-center shadow-sm">
                                     <div class="w-full h-full rounded-full bg-[#111319] p-[1.5px]">
                                         <div class="w-full h-full rounded-full bg-gradient-to-br from-indigo-500/30 to-purple-600/30 flex items-center justify-center text-white font-bold text-xs uppercase">
@@ -2391,7 +2768,6 @@
                                 </div>
                             </div>
                             
-                            <!-- Acciones del Post (Editar / Eliminar) -->
                             <div class="flex items-center space-x-1 flex-shrink-0">
                                 ${puedeEditar ? `
                                     <button onclick="cargarEdicionServicio('${s.id}')" title="Editar Servicio" class="text-zinc-400 hover:text-indigo-400 p-2 text-xs rounded-lg hover:bg-white/[0.05] transition">
@@ -2404,7 +2780,6 @@
                             </div>
                         </div>
 
-                        <!-- SUB-BARRA: Director / Realizador, Switcher y Tipo de Servicio -->
                         ${(directorAsignado || s.switcher || s.tipoServicio) ? `
                         <div class="px-4 py-1.5 bg-black/25 border-b border-white/[0.04] flex items-center justify-between text-[11px] font-mono flex-wrap gap-2">
                             <div class="flex items-center flex-wrap gap-x-3 gap-y-1 text-zinc-400">
@@ -2415,9 +2790,7 @@
                         </div>
                         ` : ''}
 
-                        <!-- POST MEDIA: CONSOLA DE CÁMARAS (Doble tap para me gusta) -->
                         <div class="p-3 sm:p-4 bg-black/30 border-b border-white/[0.05] relative select-none" ondblclick="triggerDoubleTapLike('${s.id}')" title="Doble toque para dar Me Gusta ❤️">
-                            <!-- Overlay corazón doble tap -->
                             <div id="heartOverlay_${s.id}" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-20">
                                 <i class="fas fa-heart text-rose-500 text-6xl drop-shadow-[0_0_25px_rgba(244,63,94,0.7)]"></i>
                             </div>
@@ -2426,13 +2799,14 @@
                                 ${[1, 2, 3, 4, 5, 6].map(i => {
                                     let cam = s[`cam${i}`];
                                     if (!cam || !cam.asig) return '';
+                                    let esMiCam = userName && cam.asig.toLowerCase() === userName;
                                     let tagCapDashboard = cam.esCapacitacion ? '<span class="text-[9px] bg-amber-500/15 text-amber-300 border border-amber-500/25 px-1.5 py-0.5 rounded-full font-medium ml-1">Capacitación</span>' : '';
                                     let infoCapacitador = cam.capacitador ? `<div class="text-[10px] text-zinc-400 mt-0.5"><i class="fas fa-graduation-cap mr-1 text-zinc-500"></i>Capacitador: ${cam.capacitador}</div>` : '';
                                     return `
-                                    <div class="bg-[#161822]/90 p-3 rounded-xl border border-white/[0.06] space-y-2 hover:border-indigo-500/30 transition-all shadow-sm">
+                                    <div class="bg-[#161822]/90 p-3 rounded-xl border ${esMiCam ? 'border-emerald-500/45 ring-1 ring-emerald-500/20' : 'border-white/[0.06]'} space-y-2 hover:border-indigo-500/30 transition-all shadow-sm">
                                         <div class="flex justify-between items-center border-b border-white/[0.04] pb-1.5">
                                             <div class="flex items-center space-x-1.5">
-                                                <span class="text-[10px] font-mono font-bold text-indigo-400 uppercase tracking-wider">CAM ${i}</span>
+                                                <span class="text-[10px] font-mono font-bold ${esMiCam ? 'text-emerald-400' : 'text-indigo-400'} uppercase tracking-wider">CAM ${i}</span>
                                                 ${cam.iso ? `<span class="text-[9px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-semibold">ISO ${cam.iso}</span>` : ''}
                                             </div>
                                             <span class="text-xs font-semibold text-white truncate max-w-[130px]">${cam.asig} ${tagCapDashboard}</span>
@@ -2448,16 +2822,13 @@
                             </div>
                         </div>
 
-                        <!-- BARRA DE ACCIONES DE INSTAGRAM (❤️ 💬) -->
                         <div class="p-3 sm:px-4 sm:pt-3 pb-1 flex items-center justify-between">
                             <div class="flex items-center space-x-4">
-                                <!-- Me gusta (Heart) -->
                                 <button id="btnLike_${s.id}" onclick="toggleLikeServicio('${s.id}')" 
                                     class="text-zinc-300 hover:text-rose-500 transition active:scale-125 focus:outline-none" 
                                     title="Me gusta">
                                     ${yaDioLike ? '<i class="fas fa-heart text-rose-500 text-xl ig-heart-active"></i>' : '<i class="far fa-heart text-zinc-300 hover:text-rose-500 text-xl transition"></i>'}
                                 </button>
-                                <!-- Comentar (Bubble) -->
                                 <button onclick="enfocarComentario('${s.id}')" 
                                     class="text-zinc-300 hover:text-white transition active:scale-125 focus:outline-none" 
                                     title="Comentar">
@@ -2466,14 +2837,12 @@
                             </div>
                         </div>
 
-                        <!-- CONTADOR DE LIKES (Le gusta a...) -->
                         <div class="px-4 py-1">
                             <p id="likesCount_${s.id}" class="text-xs font-semibold text-white tracking-tight">
                                 ${renderLikesTexto(likesArr)}
                             </p>
                         </div>
 
-                        <!-- CAPTION (Director & Nota inicial) -->
                         <div class="px-4 py-1 text-xs leading-relaxed space-y-0.5">
                             <div>
                                 <span class="font-bold text-white mr-1.5 cursor-pointer">@${handleAutor}</span>
@@ -2486,7 +2855,6 @@
                             </div>
                         </div>
 
-                        <!-- SECCIÓN DE COMENTARIOS SOCIALES -->
                         <div class="px-4 pt-1 pb-3 space-y-2">
                             ${(Array.isArray(s.comentariosLista) && s.comentariosLista.length > 0) ? `
                             <div class="space-y-1.5 max-h-52 overflow-y-auto pr-1">
@@ -2522,7 +2890,6 @@
                             ` : ''}
 
                             ${userRole !== 'public' ? `
-                            <!-- Input para nuevo comentario interactivo (Estilo Instagram) -->
                             <div class="flex items-center space-x-2.5 pt-2 border-t border-white/[0.06]">
                                 <div class="w-7 h-7 rounded-full ig-gradient-border p-[1.5px] flex-shrink-0">
                                     <div class="w-full h-full rounded-full bg-[#111319] flex items-center justify-center text-[10px] font-bold text-white">
@@ -2546,7 +2913,165 @@
                     `;
                 });
             }
-            document.getElementById('listaServicios').innerHTML = htmlServicios;
+            contenedor.innerHTML = htmlServicios;
+        }
+
+        function renderizarDirectorioMiembros() {
+            let contenedor = document.getElementById('listaDirectorioGeneral');
+            let contador = document.getElementById('contadorMiembros');
+            if (!contenedor || !appData) return;
+
+            let todos = Array.isArray(appData.miembros) ? appData.miembros : [];
+            let query = (document.getElementById('buscarMiembroEquipo')?.value || '').toLowerCase().trim();
+
+            let filtrados = todos.filter(m => {
+                if (!query) return true;
+                let rolesTxt = [
+                    m.id || '',
+                    m.esDirector ? 'director' : '',
+                    m.esCapacitador ? 'capacitador' : '',
+                    m.esCamarografo ? 'camarografo camarógrafo' : '',
+                    m.enCapacitacion ? 'capacitacion capacitación' : ''
+                ].join(' ').toLowerCase();
+                return rolesTxt.includes(query);
+            });
+
+            let htmlDirectorio = '';
+            filtrados.forEach(m => {
+                let tagDir = m.esDirector ? 
+                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'director')" class="text-[10px] bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 border border-blue-500/30 px-2 py-0.5 rounded-full font-medium transition">Director</button>` : 
+                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'director')" class="text-[10px] bg-white/[0.02] text-zinc-500 hover:text-zinc-300 border border-white/[0.06] px-2 py-0.5 rounded-full transition">+ Director</button>`;
+
+                let tagCapacitador = m.esCapacitador ? 
+                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'capacitador')" class="text-[10px] bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 border border-amber-500/30 px-2 py-0.5 rounded-full font-medium transition">Capacitador</button>` : 
+                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'capacitador')" class="text-[10px] bg-white/[0.02] text-zinc-500 hover:text-zinc-300 border border-white/[0.06] px-2 py-0.5 rounded-full transition">+ Capacitador</button>`;
+
+                let tagCam = m.esCamarografo ? 
+                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'camarografo')" class="text-[10px] bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 rounded-full font-medium transition">Camarógrafo</button>` : 
+                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'camarografo')" class="text-[10px] bg-white/[0.02] text-zinc-500 hover:text-zinc-300 border border-white/[0.06] px-2 py-0.5 rounded-full transition">+ Camarógrafo</button>`;
+
+                let tagEnCap = m.enCapacitacion ? 
+                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'encapacitacion')" class="text-[10px] bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium transition">⚡ En Capacitación</button>` : 
+                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'encapacitacion')" class="text-[10px] bg-white/[0.02] text-zinc-500 hover:text-zinc-300 border border-white/[0.06] px-2 py-0.5 rounded-full transition">+ Capacitación</button>`;
+
+                htmlDirectorio += `
+                <div class="bg-[#161822] border border-white/[0.06] p-3.5 rounded-2xl space-y-2.5 flex flex-col justify-between hover:border-white/[0.12] transition">
+                    <div class="flex justify-between items-center">
+                        <span class="font-semibold text-white text-xs sm:text-sm truncate pr-2">${m.id}</span>
+                        ${userRole === 'admin' ? `
+                            <button onclick="eliminarMiembro('${m.id.replace(/'/g, "\\'")}')" class="text-zinc-400 hover:text-rose-400 p-1 text-xs rounded transition" title="Eliminar miembro">
+                                <i class="fas fa-trash-can"></i>
+                            </button>
+                        ` : ''}
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">
+                        ${tagDir}
+                        ${tagCapacitador}
+                        ${tagCam}
+                        ${tagEnCap}
+                    </div>
+                </div>
+                `;
+            });
+            contenedor.innerHTML = htmlDirectorio || '<p class="text-xs text-zinc-500 col-span-full py-4 text-center">No se encontraron miembros con ese criterio.</p>';
+            if (contador) {
+                contador.innerText = query ? `${filtrados.length}/${todos.length}` : `${todos.length}`;
+            }
+        }
+
+        function renderApp(data) {
+            appData = data;
+            if (!appData.miembros) appData.miembros = [];
+
+            let topNavContainer = document.getElementById('topNavBarContainer');
+            let btnPlanear = document.getElementById('tab-registro-btn');
+            let btnStats = document.getElementById('tab-estadisticas-btn');
+            let btnEquipo = document.getElementById('tab-equipo-btn');
+            let btnUsuarios = document.getElementById('tab-usuarios-btn');
+            let btnAuditoria = document.getElementById('tab-auditoria-btn');
+
+            let igNavStats = document.getElementById('igNav-estadisticas');
+            let igNavRegistro = document.getElementById('igNav-registro');
+            let igNavEquipo = document.getElementById('igNav-equipo');
+
+            let btnConfigWorker = document.getElementById('btnConfigWorkerPco');
+            let btnDepurar = document.getElementById('btnDepurarDirectorio');
+
+            // Helper para mostrar pestañas solo en desktop (sm:flex) cuando ya existen en la barra móvil inferior
+            let setDesktopOnlyTab = (el, visible) => {
+                if (!el) return;
+                el.classList.remove('flex', 'sm:flex', 'hidden');
+                if (visible) el.classList.add('hidden', 'sm:flex');
+                else el.classList.add('hidden');
+            };
+            let setAllScreensTab = (el, visible) => {
+                if (!el) return;
+                el.classList.remove('flex', 'sm:flex', 'hidden');
+                if (visible) el.classList.add('flex');
+                else el.classList.add('hidden');
+            };
+            let setMobileNavBtn = (el, visible) => {
+                if (!el) return;
+                el.classList.toggle('hidden', !visible);
+                el.classList.toggle('flex', visible);
+            };
+
+            if (userRole === 'admin') {
+                // En móvil, la barra superior solo muestra Usuarios y Auditoría (los otros 4 están en la barra inferior)
+                if (topNavContainer) { topNavContainer.classList.remove('hidden', 'sm:block'); }
+                setDesktopOnlyTab(btnPlanear, true);
+                setDesktopOnlyTab(btnStats, true);
+                setDesktopOnlyTab(btnEquipo, true);
+                setAllScreensTab(btnUsuarios, true);
+                setAllScreensTab(btnAuditoria, true);
+
+                setMobileNavBtn(igNavStats, true);
+                setMobileNavBtn(igNavRegistro, true);
+                setMobileNavBtn(igNavEquipo, true);
+
+                if (btnConfigWorker) btnConfigWorker.classList.remove('hidden');
+                if (btnDepurar) btnDepurar.classList.remove('hidden');
+            } else if (userRole === 'director') {
+                // En móvil, todos los accesos de Director están en la barra inferior → ocultar barra superior en móvil
+                if (topNavContainer) { topNavContainer.classList.add('hidden', 'sm:block'); }
+                setDesktopOnlyTab(btnPlanear, true);
+                setDesktopOnlyTab(btnStats, true);
+                setDesktopOnlyTab(btnEquipo, false);
+                setAllScreensTab(btnUsuarios, false);
+                setAllScreensTab(btnAuditoria, false);
+
+                setMobileNavBtn(igNavStats, true);
+                setMobileNavBtn(igNavRegistro, true);
+                setMobileNavBtn(igNavEquipo, false);
+
+                if (btnConfigWorker) btnConfigWorker.classList.add('hidden');
+                if (btnDepurar) btnDepurar.classList.add('hidden');
+                if (!document.getElementById('sec-equipo').classList.contains('hidden') || 
+                    !document.getElementById('sec-usuarios').classList.contains('hidden') ||
+                    !document.getElementById('sec-auditoria').classList.contains('hidden')) {
+                    switchTab('dashboard');
+                }
+            } else {
+                // Camarógrafo / público: solo Feed + Perfil → barra superior oculta en móvil
+                if (topNavContainer) { topNavContainer.classList.add('hidden', 'sm:block'); }
+                setDesktopOnlyTab(btnPlanear, false);
+                setDesktopOnlyTab(btnStats, false);
+                setDesktopOnlyTab(btnEquipo, false);
+                setAllScreensTab(btnUsuarios, false);
+                setAllScreensTab(btnAuditoria, false);
+
+                setMobileNavBtn(igNavStats, false);
+                setMobileNavBtn(igNavRegistro, false);
+                setMobileNavBtn(igNavEquipo, false);
+
+                if (btnConfigWorker) btnConfigWorker.classList.add('hidden');
+                if (btnDepurar) btnDepurar.classList.add('hidden');
+                if (!document.getElementById('sec-dashboard').classList.contains('hidden') === false) switchTab('dashboard');
+            }
+
+            // Render Tarjeta Destacada y Feed de Servicios (con búsqueda y filtros)
+            renderizarTarjetaServicioDestacado();
+            renderizarFeedServicios();
 
             // Selects de Liderazgo (Realizador y Switcher - filtrado para directores + usuario actual)
             let directoresArr = data.miembros.filter(m => m.esDirector);
@@ -2612,51 +3137,14 @@
             // Render Lista de Usuarios del Sistema (Para Administradores)
             renderListaUsuarios(data.usuarios || []);
 
-            // Render Directorio General de Miembros con Tags Múltiples interactivos
-            let htmlDirectorio = '';
-            data.miembros.forEach(m => {
-                let tagDir = m.esDirector ? 
-                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'director')" class="text-[10px] bg-blue-500/10 text-blue-300 hover:bg-blue-500/20 border border-blue-500/30 px-2 py-0.5 rounded-full font-medium transition">Director</button>` : 
-                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'director')" class="text-[10px] bg-white/[0.02] text-zinc-500 hover:text-zinc-300 border border-white/[0.06] px-2 py-0.5 rounded-full transition">+ Director</button>`;
-
-                let tagCapacitador = m.esCapacitador ? 
-                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'capacitador')" class="text-[10px] bg-amber-500/10 text-amber-300 hover:bg-amber-500/20 border border-amber-500/30 px-2 py-0.5 rounded-full font-medium transition">Capacitador</button>` : 
-                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'capacitador')" class="text-[10px] bg-white/[0.02] text-zinc-500 hover:text-zinc-300 border border-white/[0.06] px-2 py-0.5 rounded-full transition">+ Capacitador</button>`;
-
-                let tagCam = m.esCamarografo ? 
-                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'camarografo')" class="text-[10px] bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 border border-indigo-500/30 px-2 py-0.5 rounded-full font-medium transition">Camarógrafo</button>` : 
-                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'camarografo')" class="text-[10px] bg-white/[0.02] text-zinc-500 hover:text-zinc-300 border border-white/[0.06] px-2 py-0.5 rounded-full transition">+ Camarógrafo</button>`;
-
-                let tagEnCap = m.enCapacitacion ? 
-                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'encapacitacion')" class="text-[10px] bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 border border-emerald-500/30 px-2 py-0.5 rounded-full font-medium transition">⚡ En Capacitación</button>` : 
-                    `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'encapacitacion')" class="text-[10px] bg-white/[0.02] text-zinc-500 hover:text-zinc-300 border border-white/[0.06] px-2 py-0.5 rounded-full transition">+ Capacitación</button>`;
-
-                htmlDirectorio += `
-                <div class="bg-[#161822] border border-white/[0.06] p-3.5 rounded-2xl space-y-2.5 flex flex-col justify-between hover:border-white/[0.12] transition">
-                    <div class="flex justify-between items-center">
-                        <span class="font-semibold text-white text-xs sm:text-sm truncate pr-2">${m.id}</span>
-                        ${userRole === 'admin' ? `
-                            <button onclick="eliminarMiembro('${m.id.replace(/'/g, "\\'")}')" class="text-zinc-400 hover:text-rose-400 p-1 text-xs rounded transition" title="Eliminar miembro">
-                                <i class="fas fa-trash-can"></i>
-                            </button>
-                        ` : ''}
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        ${tagDir}
-                        ${tagCapacitador}
-                        ${tagCam}
-                        ${tagEnCap}
-                    </div>
-                </div>
-                `;
-            });
-            document.getElementById('listaDirectorioGeneral').innerHTML = htmlDirectorio || '<p class="text-xs text-zinc-500">Sin miembros registrados.</p>';
-            document.getElementById('contadorMiembros').innerText = data.miembros.length;
+            // Render Directorio General de Miembros con filtro interactivo
+            renderizarDirectorioMiembros();
 
             renderizarEstadisticas();
             actualizarUIAsistentes();
             cargarPlanesPcoDropdown();
             renderTogglesTiposServicios();
+            actualizarChecklistServicio();
         }
 
         function renderizarEstadisticas() {
@@ -2941,6 +3429,7 @@
                 document.getElementById(`regCam${num}_asig`).value = asignaciones[c] || "";
             });
 
+            actualizarChecklistServicio();
             showToast("¡Rotación inteligente aplicada con éxito!", "success");
         }
 
@@ -3223,6 +3712,7 @@
 
             document.getElementById('formServiceTitle').innerHTML = '<i class="fas fa-pen-to-square text-indigo-400 mr-2 text-sm"></i> Editar Servicio';
             document.getElementById('btnCancelEditService').classList.remove('hidden');
+            actualizarChecklistServicio();
             switchTab('registro');
         }
 
@@ -3261,6 +3751,7 @@
 
             document.getElementById('formServiceTitle').innerHTML = '<i class="fas fa-sliders text-indigo-400 mr-2 text-sm"></i> Registrar / Planear Servicio';
             document.getElementById('btnCancelEditService').classList.add('hidden');
+            actualizarChecklistServicio();
         }
 
         async function eliminarServicio(id) {
@@ -3558,9 +4049,11 @@
                 let btn = document.getElementById(`igNav-${k}`);
                 if (btn) {
                     if (k === tab) {
-                        btn.className = "flex flex-col items-center justify-center w-12 h-12 text-white transition active:scale-90";
+                        btn.classList.add('text-white');
+                        btn.classList.remove('text-zinc-400');
                     } else {
-                        btn.className = "flex flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90";
+                        btn.classList.remove('text-white');
+                        btn.classList.add('text-zinc-400');
                     }
                 }
             });
@@ -4410,7 +4903,7 @@
         }
 
         function abrirModalImportarPlanHoy() {
-            importarPlanServicesDirecto(document.getElementById('btnImportarPlanHeader'));
+            importarPlanServicesDirecto(document.getElementById('btnRecargarPlanesPco'));
         }
 
         async function probarYGuardarWorkerPco(btn) {
@@ -4477,7 +4970,7 @@
         }
 
         async function importarPlanServicesDirecto(btn) {
-            if (!btn) btn = document.getElementById('btnImportarPlanHeader');
+            if (!btn) btn = document.getElementById('btnRecargarPlanesPco');
             if (userRole !== 'admin' && userRole !== 'director') {
                 showToast("Esta opción está reservada para Administradores y Directores.", "info");
                 return;
@@ -4826,7 +5319,7 @@
             } finally {
                 if (btnRecarga) {
                     btnRecarga.disabled = false;
-                    btnRecarga.innerHTML = '<i class="fas fa-rotate mr-1 text-[10px]"></i> <span class="hidden xs:inline sm:inline">Actualizar desde Services</span><span class="xs:hidden sm:hidden">Actualizar</span>';
+                    btnRecarga.innerHTML = '<i class="fas fa-rotate mr-1.5 text-[10px] text-indigo-300"></i> <span>Sincronizar Services</span>';
                 }
             }
         }
@@ -4855,8 +5348,10 @@
 
                 if (planesPcoCache.length === 0) {
                     select.innerHTML = '<option value="">-- No hay planes sincronizados aún --</option>';
+                    renderizarTarjetaServicioDestacado();
                     return;
                 }
+                renderizarTarjetaServicioDestacado();
 
                 let valorSeleccionadoPreviamente = select.value;
                 let tiposHabilitados = obtenerTiposServiciosHabilitados();
@@ -4997,7 +5492,7 @@
             } finally {
                 if (btnRecarga && forzarRecarga) {
                     btnRecarga.disabled = false;
-                    btnRecarga.innerHTML = '<i class="fas fa-rotate mr-1 text-[10px]"></i> <span class="hidden xs:inline sm:inline">Actualizar desde Services</span><span class="xs:hidden sm:hidden">Actualizar</span>';
+                    btnRecarga.innerHTML = '<i class="fas fa-rotate mr-1.5 text-[10px] text-indigo-300"></i> <span>Sincronizar Services</span>';
                 }
             }
         }
@@ -5097,7 +5592,7 @@
                 } catch (e) { }
             }
 
-            // 3. Asignar camarógrafos a asistentesHoy
+            // 3. Asignar camarógrafos a asistentesHoy y activar exactamente la cantidad de cámaras del plan
             asistentesHoy = [];
             for (let c of camarografos) {
                 let nombreCam = (c.name || '').trim();
@@ -5106,15 +5601,27 @@
                 }
             }
 
-            // Actualizar interfaz y selector de cámaras
+            if (asistentesHoy.length > 0) {
+                let totalActivas = Math.min(Math.max(asistentesHoy.length, 1), 6);
+                for (let i = 1; i <= 6; i++) {
+                    let chk = document.getElementById(`chkActiva${i}`);
+                    if (chk) {
+                        chk.checked = (i <= totalActivas);
+                        toggleVisibilidadCamara(i);
+                    }
+                }
+            }
+
+            // Actualizar interfaz, selector de cámaras y checklist
             actualizarUIAsistentes();
+            actualizarChecklistServicio();
 
             let partesMensaje = [];
             if (detectadoRealizador) partesMensaje.push(`Realizador: ${detectadoRealizador}`);
             if (detectadoSwitcher) partesMensaje.push(`Switcher: ${detectadoSwitcher}`);
             let lideresResumen = partesMensaje.length > 0 ? ` [${partesMensaje.join(' | ')}]` : '';
 
-            let mensaje = `Plan "${plan.serviceName}" cargado${lideresResumen}: ${asistentesHoy.length} camarógrafos listos.`;
+            let mensaje = `Plan "${plan.serviceName}" cargado${lideresResumen}: ${asistentesHoy.length} cámara${asistentesHoy.length === 1 ? '' : 's'} activa${asistentesHoy.length === 1 ? '' : 's'}.`;
             showToast(mensaje, "success");
         }
         // Attach to window just in case
