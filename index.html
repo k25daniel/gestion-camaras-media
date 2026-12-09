@@ -14,6 +14,7 @@
     <meta http-equiv="Expires" content="0">
     <link rel="icon" type="image/png" href="logo-pasmedia.png">
     <link rel="apple-touch-icon" href="logo-pasmedia.png">
+    <link rel="manifest" href="manifest.json">
     <title>PASmedia · Cámaras</title>
     
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
@@ -694,6 +695,37 @@
 
                 <input type="hidden" id="regServicioId" value="">
 
+                <!-- BARRA DE PROGRESO PASO A PASO (3 PASOS FÁCILES) -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <span id="wizardSubtituloPaso" class="text-[11px] font-semibold text-indigo-300">Paso 1 de 3 · Servicio y equipo disponible</span>
+                        <button type="button" id="btnToggleModoWizard" onclick="toggleModoWizardPlanear()"
+                            class="text-[11px] text-zinc-400 hover:text-indigo-300 underline underline-offset-2 transition flex-shrink-0">
+                            Ver todo junto
+                        </button>
+                    </div>
+                    <div id="wizardStepperBar" class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                        <button type="button" id="wizardBtn1" onclick="irAPasoPlanear(1)"
+                            class="py-2.5 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 bg-brand-600 text-white border-brand-500 shadow-sm keep-white">
+                            <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px] font-mono">1</span>
+                            <span class="truncate">Servicio</span>
+                        </button>
+                        <button type="button" id="wizardBtn2" onclick="irAPasoPlanear(2)"
+                            class="py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white">
+                            <span class="w-5 h-5 rounded-full bg-white/[0.08] flex items-center justify-center text-[10px] font-mono">2</span>
+                            <span class="truncate">Cámaras</span>
+                        </button>
+                        <button type="button" id="wizardBtn3" onclick="irAPasoPlanear(3)"
+                            class="py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white">
+                            <span class="w-5 h-5 rounded-full bg-white/[0.08] flex items-center justify-center text-[10px] font-mono">3</span>
+                            <span class="truncate">Guardar</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ==================== WIZARD PASO 1: SERVICIO Y EQUIPO ==================== -->
+                <div id="wizardPaso1" class="space-y-5 animate-fade-in">
+
                 <!-- SELECTOR RÁPIDO DE PLANES PLANNING CENTER (UNIFICADO) -->
                 <div class="bg-indigo-950/30 border border-indigo-500/25 rounded-2xl p-3 sm:p-4 space-y-2.5">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
@@ -834,6 +866,19 @@
                     <div id="contenedorEtiquetasAsistentes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1"></div>
                 </div>
 
+                <!-- Navegación inferior Paso 1 -->
+                <div class="wizard-nav-bar pt-1 flex justify-end">
+                    <button type="button" onclick="irAPasoPlanear(2)"
+                        class="w-full sm:w-auto bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-brand-500/20 transition text-sm flex items-center justify-center gap-2 keep-white">
+                        <span>Siguiente: Cámaras y Presets</span>
+                        <i class="fas fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+                </div><!-- /wizardPaso1 -->
+
+                <!-- ==================== WIZARD PASO 2: CÁMARAS Y PRESETS ==================== -->
+                <div id="wizardPaso2" class="hidden space-y-5 animate-fade-in">
+
                 <!-- PASO 2: Cámaras Activas Hoy -->
                 <div class="bg-black/30 p-4 sm:p-5 rounded-2xl border border-white/[0.06] space-y-4">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1">
@@ -921,6 +966,27 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="contenedorCamarasForm"></div>
                 </div>
 
+                <!-- Navegación inferior Paso 2 -->
+                <div class="wizard-nav-bar pt-1 flex items-center justify-between gap-2.5">
+                    <button type="button" onclick="irAPasoPlanear(1)"
+                        class="bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-zinc-200 font-semibold px-4 py-3 rounded-xl border border-white/[0.08] transition text-xs sm:text-sm flex items-center gap-1.5">
+                        <i class="fas fa-arrow-left text-xs"></i>
+                        <span>Atrás</span>
+                    </button>
+                    <button type="button" onclick="irAPasoPlanear(3)"
+                        class="flex-1 sm:flex-initial bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-brand-500/20 transition text-xs sm:text-sm flex items-center justify-center gap-2 keep-white">
+                        <span>Siguiente: Revisar y Guardar</span>
+                        <i class="fas fa-arrow-right text-xs"></i>
+                    </button>
+                </div>
+                </div><!-- /wizardPaso2 -->
+
+                <!-- ==================== WIZARD PASO 3: REVISAR Y GUARDAR ==================== -->
+                <div id="wizardPaso3" class="hidden space-y-5 animate-fade-in">
+
+                <!-- Vista previa limpia del servicio antes de guardar -->
+                <div id="resumenPrevioWizard" class="bg-black/25 border border-white/[0.08] rounded-2xl p-4 space-y-3 text-xs"></div>
+
                 <!-- Comentarios / Observaciones del Servicio -->
                 <div class="bg-black/30 p-4 sm:p-5 rounded-2xl border border-white/[0.06] space-y-2">
                     <label for="regComentarios" class="block text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center space-x-1.5">
@@ -934,14 +1000,20 @@
                 <!-- Resumen inteligente antes de Guardar -->
                 <div id="checklistPreGuardar" class="rounded-xl p-3 border border-white/[0.06] bg-black/25 text-xs space-y-1.5"></div>
 
-                <!-- Botón Principal Guardar -->
-                <div class="pt-1">
+                <!-- Botón Principal Guardar + Volver -->
+                <div class="pt-1 flex items-center gap-2.5">
+                    <button type="button" onclick="irAPasoPlanear(2)"
+                        class="wizard-nav-bar bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-zinc-200 font-semibold px-4 py-3.5 rounded-xl border border-white/[0.08] transition text-xs sm:text-sm flex items-center gap-1.5 flex-shrink-0">
+                        <i class="fas fa-arrow-left text-xs"></i>
+                        <span>Cámaras</span>
+                    </button>
                     <button onclick="guardarServicio()" id="btnGuardar"
-                        class="w-full bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-brand-500/20 transition-all text-sm tracking-wide flex items-center justify-center space-x-2">
+                        class="flex-1 bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-brand-500/20 transition-all text-sm tracking-wide flex items-center justify-center space-x-2 keep-white">
                         <i class="fas fa-check"></i>
                         <span>Guardar Servicio</span>
                     </button>
                 </div>
+                </div><!-- /wizardPaso3 -->
             </div>
         </section>
 
@@ -1621,6 +1693,155 @@
         let adminPinCache = "";
         let asistentesHoy = [];
 
+        // ========================= ASISTENTE PASO A PASO (WIZARD EN PLANEAR) =========================
+        let wizardPasoActual = 1;
+        let wizardMostrarTodo = (localStorage.getItem('pasmedia_wizard_all') === 'true');
+
+        const WIZARD_SUBTITULOS = {
+            1: 'Paso 1 de 3 · Elige el servicio y el equipo presente',
+            2: 'Paso 2 de 3 · Asigna cámaras y sus presets (F / ISO / K)',
+            3: 'Paso 3 de 3 · Revisa el resumen y guarda'
+        };
+
+        function actualizarUIWizardPlanear(hacerScroll = false) {
+            let p1 = document.getElementById('wizardPaso1');
+            let p2 = document.getElementById('wizardPaso2');
+            let p3 = document.getElementById('wizardPaso3');
+            let stepper = document.getElementById('wizardStepperBar');
+            let sub = document.getElementById('wizardSubtituloPaso');
+            let btnToggle = document.getElementById('btnToggleModoWizard');
+            let navBars = document.querySelectorAll('.wizard-nav-bar');
+
+            if (!p1 || !p2 || !p3) return;
+
+            if (wizardMostrarTodo) {
+                p1.classList.remove('hidden');
+                p2.classList.remove('hidden');
+                p3.classList.remove('hidden');
+                if (stepper) stepper.classList.add('hidden');
+                if (sub) sub.innerText = 'Vista completa (todos los pasos en una página)';
+                if (btnToggle) btnToggle.innerText = 'Volver a paso a paso';
+                navBars.forEach(el => el.classList.add('hidden'));
+                renderizarResumenPrevioWizard();
+                return;
+            }
+
+            if (stepper) stepper.classList.remove('hidden');
+            if (btnToggle) btnToggle.innerText = 'Ver todo junto';
+            navBars.forEach(el => el.classList.remove('hidden'));
+
+            p1.classList.toggle('hidden', wizardPasoActual !== 1);
+            p2.classList.toggle('hidden', wizardPasoActual !== 2);
+            p3.classList.toggle('hidden', wizardPasoActual !== 3);
+
+            if (sub) sub.innerText = WIZARD_SUBTITULOS[wizardPasoActual] || '';
+
+            [1, 2, 3].forEach(num => {
+                let btn = document.getElementById(`wizardBtn${num}`);
+                if (!btn) return;
+                if (num === wizardPasoActual) {
+                    btn.className = 'py-2.5 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 bg-brand-600 text-white border-brand-500 shadow-sm keep-white';
+                } else if (num < wizardPasoActual) {
+                    btn.className = 'py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20';
+                } else {
+                    btn.className = 'py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white';
+                }
+            });
+
+            if (wizardPasoActual === 3) {
+                renderizarResumenPrevioWizard();
+            }
+
+            if (hacerScroll) {
+                let sec = document.getElementById('sec-registro');
+                if (sec) {
+                    window.scrollTo({ top: Math.max(sec.offsetTop - 80, 0), behavior: 'smooth' });
+                }
+            }
+        }
+
+        function irAPasoPlanear(paso, hacerScroll = true) {
+            wizardPasoActual = Math.min(Math.max(Number(paso) || 1, 1), 3);
+            actualizarUIWizardPlanear(hacerScroll);
+            actualizarChecklistServicio();
+        }
+
+        function toggleModoWizardPlanear() {
+            wizardMostrarTodo = !wizardMostrarTodo;
+            try { localStorage.setItem('pasmedia_wizard_all', String(wizardMostrarTodo)); } catch (e) {}
+            actualizarUIWizardPlanear(false);
+        }
+
+        function detectarPasoDeElemento(elementId) {
+            let el = document.getElementById(elementId);
+            if (!el) return null;
+            if (el.closest('#wizardPaso1')) return 1;
+            if (el.closest('#wizardPaso2')) return 2;
+            if (el.closest('#wizardPaso3')) return 3;
+            return null;
+        }
+
+        function renderizarResumenPrevioWizard() {
+            let box = document.getElementById('resumenPrevioWizard');
+            if (!box) return;
+
+            let fecha = (document.getElementById('regFecha')?.value || '').trim();
+            let realizador = (document.getElementById('regRealizador')?.value || '').trim();
+            let switcher = (document.getElementById('regSwitcher')?.value || '').trim();
+
+            let camsHtml = '';
+            let activasCount = 0;
+            for (let i = 1; i <= 6; i++) {
+                let chk = document.getElementById(`chkActiva${i}`);
+                if (!chk || !chk.checked) continue;
+                activasCount++;
+                let asig = (document.getElementById(`regCam${i}_asig`)?.value || '').trim();
+                let iso = (document.getElementById(`regCam${i}_iso`)?.value || '').trim();
+                let fa = (document.getElementById(`regCam${i}_fa`)?.value || '').trim();
+                let ka = (document.getElementById(`regCam${i}_ka`)?.value || '').trim();
+                let fb = (document.getElementById(`regCam${i}_fb`)?.value || '').trim();
+                let kb = (document.getElementById(`regCam${i}_kb`)?.value || '').trim();
+                let mObj = obtenerMiembroPorNombre(asig);
+                let asist = asistentesHoy.find(x => (x.nombre || '').toLowerCase() === asig.toLowerCase());
+                let esCap = Boolean(mObj && mObj.enCapacitacion);
+                let capNom = asist ? (asist.capacitador || '') : '';
+                let completa = Boolean(asig && fa && ka && fb && kb);
+
+                camsHtml += `
+                <div class="bg-[#161822] border ${completa ? 'border-white/[0.08]' : 'border-amber-500/35'} rounded-xl p-2.5 space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] font-mono font-bold text-indigo-400">CAM ${i}</span>
+                            ${iso ? `<span class="text-[9px] font-mono bg-indigo-500/15 text-indigo-300 px-1.5 py-0.5 rounded">ISO ${iso}</span>` : ''}
+                        </div>
+                        <span class="text-xs font-semibold ${asig ? 'text-white' : 'text-amber-300 italic'} truncate">${asig || 'Sin asignar'}</span>
+                    </div>
+                    ${(esCap || capNom) ? `<div class="flex flex-wrap gap-1 pt-0.5">${esCap ? '<span class="text-[9px] bg-amber-500/15 text-amber-300 px-1.5 py-0.5 rounded-full font-semibold">⚡ Capacitación</span>' : ''}${capNom ? `<span class="text-[9px] text-zinc-300">🎓 Cap: ${capNom}</span>` : ''}</div>` : ''}
+                    <div class="flex justify-between text-[10px] font-mono text-zinc-400">
+                        <span>PreA: ${fa || '?'} / ${ka ? ka + 'K' : '?'}</span>
+                        <span>PreB: ${fb || '?'} / ${kb ? kb + 'K' : '?'}</span>
+                    </div>
+                </div>
+                `;
+            }
+
+            box.innerHTML = `
+                <div class="flex items-center justify-between border-b border-white/[0.06] pb-2">
+                    <span class="font-bold text-white flex items-center gap-1.5 text-xs">
+                        <i class="fas fa-eye text-indigo-400"></i> Vista previa del servicio
+                    </span>
+                    <span class="text-[10px] font-mono text-zinc-400">${fecha ? formatearFechaLimpia(fecha) : 'Sin fecha'}</span>
+                </div>
+                <div class="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-zinc-300">
+                    <span><b class="text-indigo-400">Realizador:</b> ${realizador || '<span class="text-amber-300 italic">Sin asignar</span>'}</span>
+                    <span><b class="text-purple-400">Switcher:</b> ${switcher || '<span class="text-zinc-500">Sin asignar</span>'}</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    ${camsHtml || '<p class="text-amber-300 italic">No hay cámaras activas seleccionadas.</p>'}
+                </div>
+            `;
+        }
+
         // ========================= TEMA CLARO / OSCURO (LIGHT / DARK) =========================
         function obtenerTemaActual() {
             return document.documentElement.classList.contains('light') ? 'light' : 'dark';
@@ -2096,8 +2317,9 @@
             establecerFechaHoyLocal(true);
             generarEstructuraCamarasForm();
 
-            // Sincronizar íconos del tema Claro / Oscuro
+            // Sincronizar íconos del tema Claro / Oscuro y modo Paso a Paso
             sincronizarIconosTema();
+            actualizarUIWizardPlanear(false);
 
             // Cargar lista de usuarios para el Login Screen
             cargarUsuariosLogin();
@@ -2841,14 +3063,20 @@
         }
 
         function irACampoServicio(elementId) {
+            let paso = detectarPasoDeElemento(elementId);
+            if (paso && !wizardMostrarTodo && wizardPasoActual !== paso) {
+                irAPasoPlanear(paso, false);
+            }
             let el = document.getElementById(elementId);
             if (!el) return;
-            try {
-                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                el.focus();
-                el.classList.add('!border-amber-400', '!ring-1', '!ring-amber-400/50');
-                setTimeout(() => el.classList.remove('!border-amber-400', '!ring-1', '!ring-amber-400/50'), 1800);
-            } catch (e) {}
+            setTimeout(() => {
+                try {
+                    el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    el.focus();
+                    el.classList.add('!border-amber-400', '!ring-1', '!ring-amber-400/50');
+                    setTimeout(() => el.classList.remove('!border-amber-400', '!ring-1', '!ring-amber-400/50'), 1800);
+                } catch (e) {}
+            }, 60);
         }
 
         function obtenerMiembroPorNombre(nombre) {
@@ -2915,6 +3143,9 @@
         }
 
         function actualizarChecklistServicio() {
+            if (wizardPasoActual === 3 || wizardMostrarTodo) {
+                renderizarResumenPrevioWizard();
+            }
             let box = document.getElementById('checklistPreGuardar');
             if (!box) return;
 
@@ -4103,13 +4334,21 @@
 
             function marcarError(element, mensaje) {
                 if (element) {
-                    element.classList.add('input-val-error', '!border-rose-500', '!ring-rose-500/50', '!ring-1');
-                    try {
-                        element.focus();
-                        if (typeof element.scrollIntoView === 'function') {
-                            element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    if (element.id) {
+                        let pasoEl = detectarPasoDeElemento(element.id);
+                        if (pasoEl && !wizardMostrarTodo && wizardPasoActual !== pasoEl) {
+                            irAPasoPlanear(pasoEl, false);
                         }
-                    } catch (e) {}
+                    }
+                    element.classList.add('input-val-error', '!border-rose-500', '!ring-rose-500/50', '!ring-1');
+                    setTimeout(() => {
+                        try {
+                            element.focus();
+                            if (typeof element.scrollIntoView === 'function') {
+                                element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                            }
+                        } catch (e) {}
+                    }, 60);
                     let limpiar = () => {
                         element.classList.remove('input-val-error', '!border-rose-500', '!ring-rose-500/50', '!ring-1');
                         element.removeEventListener('input', limpiar);
@@ -4305,6 +4544,7 @@
             document.getElementById('btnCancelEditService').classList.remove('hidden');
             sincronizarTodosLosPanelesCapacitador();
             actualizarChecklistServicio();
+            irAPasoPlanear(1, false);
             switchTab('registro');
         }
 
@@ -4343,6 +4583,7 @@
 
             document.getElementById('formServiceTitle').innerHTML = '<i class="fas fa-sliders text-indigo-400 mr-2 text-sm"></i> Registrar / Planear Servicio';
             document.getElementById('btnCancelEditService').classList.add('hidden');
+            irAPasoPlanear(1, false);
             actualizarChecklistServicio();
         }
 
