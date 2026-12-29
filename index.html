@@ -17,10 +17,10 @@
     <link rel="manifest" href="manifest.json">
     <title>PASmedia · Cámaras</title>
     
-    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <!-- Google Fonts: Plus Jakarta Sans (Single Sans-Serif Broadcast Type System) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Aplicar tema guardado antes del render para evitar parpadeo -->
     <script>
@@ -47,8 +47,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
-                        mono: ['"JetBrains Mono"', 'monospace']
+                        sans: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif'],
+                        mono: ['"Plus Jakarta Sans"', '-apple-system', 'BlinkMacSystemFont', '"Segoe UI"', 'Roboto', 'sans-serif']
                     },
                     colors: {
                         brand: {
@@ -74,18 +74,250 @@
     <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-analytics-compat.js"></script>
 
     <style>
+        /* ==================== BROADCAST DESIGN TOKENS (8PT GRID + GLASS + AMBIENT) ==================== */
         :root {
-            --bg-canvas: #090a0f;
-            --bg-card: #111319;
-            --bg-elevated: #161822;
-            --border-subtle: rgba(255, 255, 255, 0.07);
-            --border-hover: rgba(255, 255, 255, 0.14);
+            /* 8pt Grid Scale (4px solo para micro-ajustes ícono/etiqueta o badges) */
+            --sp-micro: 4px;
+            --sp-1: 8px;
+            --sp-2: 16px;
+            --sp-3: 24px;
+            --sp-4: 32px;
+            --sp-5: 40px;
+            --sp-6: 48px;
+
+            /* Control Room Dark Palette */
+            --bg-canvas: #06080d;
+            --bg-card: rgba(16, 20, 30, 0.72);
+            --bg-elevated: rgba(22, 27, 40, 0.80);
+            --bg-modal: rgba(17, 21, 32, 0.90);
+            --bg-well: rgba(9, 12, 19, 0.65);
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --text-subtle: #64748b;
+
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-mid: rgba(255, 255, 255, 0.12);
+            --border-hover: rgba(255, 255, 255, 0.18);
+            --bevel-top: rgba(255, 255, 255, 0.08);
+
+            --shadow-l1: 0 8px 24px rgba(0, 0, 0, 0.28);
+            --shadow-l2: 0 12px 32px rgba(0, 0, 0, 0.36);
+            --shadow-l3: 0 24px 64px rgba(0, 0, 0, 0.58);
+
+            /* Ambient Lighting Accents (PAS Media Broadcast Palette) */
+            --ambient-primary: rgba(99, 102, 241, 0.14);
+            --ambient-warm: rgba(225, 29, 72, 0.075);
+            --ambient-cool: rgba(56, 189, 248, 0.065);
+            --ambient-tally: rgba(16, 185, 129, 0.14);
+            --grid-line: rgba(255, 255, 255, 0.025);
         }
 
-        body {
+        html, body {
             font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background-color: var(--bg-canvas);
-            color: #f1f5f9;
+            color: var(--text-primary);
+            overflow-x: hidden;
+        }
+
+        /* ==================== FULL-BLEED CINEMATIC BROADCAST CANVAS & AMBIENT LIGHT ==================== */
+        #broadcastAmbientBg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(ellipse 70% 55% at 12% 0%, var(--ambient-primary) 0%, transparent 62%),
+                radial-gradient(ellipse 55% 45% at 92% 8%, var(--ambient-warm) 0%, transparent 58%),
+                radial-gradient(ellipse 65% 50% at 50% 100%, var(--ambient-cool) 0%, transparent 64%),
+                linear-gradient(to bottom, rgba(6, 8, 13, 0.32) 0%, rgba(6, 8, 13, 0) 28%, rgba(6, 8, 13, 0.45) 100%);
+        }
+
+        /* Textura arquitectónica sutil de estudio / control room (micro-grid 32px + grano óptico) */
+        #broadcastAmbientBg::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            background-size: 32px 32px;
+            mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, rgba(0, 0, 0, 0.85), transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, rgba(0, 0, 0, 0.85), transparent 100%);
+        }
+
+        #broadcastAmbientBg::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.035;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        }
+
+        /* Full-bleed Login Hero Backdrop con scrim WCAG AA */
+        .login-fullbleed {
+            background-color: var(--bg-canvas);
+            background-image:
+                radial-gradient(ellipse 75% 60% at 20% 12%, rgba(99, 102, 241, 0.22) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 55% at 85% 88%, rgba(225, 29, 72, 0.14) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 40% at 50% 50%, rgba(56, 189, 248, 0.08) 0%, transparent 65%),
+                linear-gradient(180deg, rgba(6, 8, 13, 0.55) 0%, rgba(6, 8, 13, 0.72) 100%);
+        }
+
+        .login-fullbleed::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 32px 32px;
+        }
+
+        /* Asegurar que el contenido fluya sobre el lienzo ambiental */
+        #mainAppHeader, #mainAppContainer, footer {
+            position: relative;
+            z-index: 10;
+        }
+
+        /* ==================== ESCALA TIPOGRÁFICA BROADCAST + TABULAR NUMS ==================== */
+        .font-mono,
+        .tabular-nums,
+        .t-num,
+        table td,
+        table th,
+        input[type="date"],
+        input[inputmode="decimal"],
+        input[inputmode="numeric"] {
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum" 1, "cv05" 1;
+        }
+
+        .type-hero {
+            font-size: 1.5rem;      /* 24px */
+            font-weight: 700;
+            line-height: 1.2;
+            letter-spacing: -0.025em;
+        }
+
+        .type-section {
+            font-size: 1.125rem;    /* 18px */
+            font-weight: 700;
+            line-height: 1.3;
+            letter-spacing: -0.015em;
+        }
+
+        .type-card-title {
+            font-size: 0.9375rem;   /* 15px */
+            font-weight: 600;
+            line-height: 1.35;
+            letter-spacing: -0.01em;
+        }
+
+        .type-body {
+            font-size: 0.875rem;    /* 14px */
+            font-weight: 400;
+            line-height: 1.5;
+        }
+
+        .type-meta {
+            font-size: 0.75rem;     /* 12px */
+            font-weight: 500;
+            line-height: 1.4;
+        }
+
+        .type-overline {
+            font-size: 0.6875rem;   /* 11px */
+            font-weight: 600;
+            line-height: 1.25;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        /* ==================== VIDRIO EN CAPAS (LAYERED GLASSMORPHISM) ==================== */
+        /* Capa 1: Tarjetas base y contenedores de sección */
+        .surface-card,
+        .glass-l1 {
+            background-color: var(--bg-card);
+            backdrop-filter: blur(12px) saturate(140%);
+            -webkit-backdrop-filter: blur(12px) saturate(140%);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            box-shadow: inset 0 1px 0 var(--bevel-top), var(--shadow-l1);
+            transition: border-color 0.2s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .surface-card:hover {
+            border-color: var(--border-mid);
+        }
+
+        /* Capa 2: Barra superior, dock inferior, módulos elevados de cámara */
+        .glass-nav,
+        .glass-l2 {
+            background-color: var(--bg-elevated);
+            backdrop-filter: blur(18px) saturate(155%);
+            -webkit-backdrop-filter: blur(18px) saturate(155%);
+            border-bottom: 1px solid var(--border-subtle);
+            box-shadow: inset 0 1px 0 var(--bevel-top), var(--shadow-l2);
+        }
+
+        .glass-cam {
+            background-color: rgba(22, 27, 40, 0.62);
+            backdrop-filter: blur(12px) saturate(135%);
+            -webkit-backdrop-filter: blur(12px) saturate(135%);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+        }
+
+        /* Capa 3: Modales y menús desplegables con mayor profundidad y desenfoque */
+        .glass-l3,
+        #modalHistorialCamarografo > div,
+        #modalPlanningCenter > div,
+        #modalPrimerCambioPin > div,
+        #modalPerfilUsuario > div,
+        #modalAyudaRapida > div,
+        #modalCamaraGrande > div,
+        #sugerenciasDropdown {
+            background-color: var(--bg-modal) !important;
+            backdrop-filter: blur(28px) saturate(170%) !important;
+            -webkit-backdrop-filter: blur(28px) saturate(170%) !important;
+            border: 1px solid var(--border-mid) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--shadow-l3) !important;
+        }
+
+        /* Pozos de entrada / sub-paneles dentro de vidrio */
+        .glass-well {
+            background-color: var(--bg-well);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+        }
+
+        /* Luz ambiental localizada para la tarjeta hero / rundown activo */
+        .hero-broadcast-card {
+            position: relative;
+            overflow: hidden;
+            background:
+                radial-gradient(ellipse 80% 70% at 0% 0%, rgba(99, 102, 241, 0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 65% 65% at 100% 100%, rgba(16, 185, 129, 0.12) 0%, transparent 60%),
+                rgba(16, 20, 32, 0.78);
+            backdrop-filter: blur(18px) saturate(155%);
+            -webkit-backdrop-filter: blur(18px) saturate(155%);
+            border: 1px solid rgba(129, 140, 248, 0.28);
+            border-radius: 16px;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 16px 40px rgba(0, 0, 0, 0.36);
+        }
+
+        /* Halo tally sutil para cámara activa / asignada al usuario */
+        .tally-active-cam {
+            border-color: rgba(16, 185, 129, 0.48) !important;
+            background:
+                radial-gradient(ellipse 90% 80% at 0% 0%, rgba(16, 185, 129, 0.14) 0%, transparent 65%),
+                rgba(22, 27, 40, 0.78) !important;
+            box-shadow: inset 0 1px 0 rgba(16, 185, 129, 0.22), 0 4px 20px rgba(16, 185, 129, 0.10) !important;
         }
 
         /* Scrollbar styling */
@@ -97,42 +329,22 @@
             background: transparent;
         }
         ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.12);
+            background: rgba(255, 255, 255, 0.14);
             border-radius: 9999px;
         }
         ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.22);
+            background: rgba(255, 255, 255, 0.24);
         }
 
-        /* Glassmorphism & Header */
-        .glass-nav {
-            background: rgba(9, 10, 15, 0.85);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-bottom: 1px solid var(--border-subtle);
-        }
-
-        /* Minimal cards */
-        .surface-card {
-            background-color: var(--bg-card);
-            border: 1px solid var(--border-subtle);
-            border-radius: 1rem;
-            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-        }
-
-        .surface-card:hover {
-            border-color: var(--border-hover);
-        }
-
-        /* Instagram Aesthetic & Animations */
+        /* Brand & Micro-interactions */
         .ig-gradient-border {
-            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            background: linear-gradient(135deg, #f59e0b 0%, #e11d48 52%, #6366f1 100%);
         }
         .ig-gradient-bg {
-            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            background: linear-gradient(135deg, #f59e0b 0%, #e11d48 52%, #6366f1 100%);
         }
         .ig-heart-active {
-            color: #ed4956 !important;
+            color: #f43f5e !important;
             animation: heartPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
         }
         @keyframes heartPop {
@@ -150,45 +362,45 @@
             100% { opacity: 0; transform: scale(0.9); }
         }
 
-        /* Tabs Segmented Control */
+        /* Tabs Segmented Control (8pt grid: h-10 = 40px) */
         .tab-btn {
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
             color: #94a3b8;
-            border-radius: 0.5rem;
+            border-radius: 8px;
         }
 
         .tab-btn:hover {
             color: #ffffff;
-            background-color: rgba(255, 255, 255, 0.04);
+            background-color: rgba(255, 255, 255, 0.05);
         }
 
         .tab-active {
-            background-color: rgba(255, 255, 255, 0.1) !important;
+            background-color: rgba(255, 255, 255, 0.11) !important;
             color: #ffffff !important;
             font-weight: 600;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.35);
         }
 
-        /* Camera Toggle Checkboxes */
+        /* Camera Toggle Checkboxes (8pt: 40px touch height) */
         .checkbox-camara:checked + div {
-            background-color: #6366f1;
+            background-color: #4f46e5;
             border-color: #818cf8;
             color: #ffffff;
-            box-shadow: 0 0 16px rgba(99, 102, 241, 0.35);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 4px 16px rgba(79, 70, 229, 0.35);
         }
 
         .checkbox-camara:not(:checked) + div {
-            background-color: rgba(255, 255, 255, 0.02);
+            background-color: rgba(255, 255, 255, 0.03);
             border-color: var(--border-subtle);
             color: #64748b;
         }
 
         .checkbox-camara:not(:checked) + div:hover {
-            border-color: rgba(255, 255, 255, 0.15);
+            border-color: rgba(255, 255, 255, 0.16);
             color: #94a3b8;
         }
 
-        /* Modern Form Elements - 16px en móviles evita el auto-zoom no deseado en iOS Safari */
+        /* Modern Form Elements - 16px en móviles evita auto-zoom en iOS Safari */
         input, select, textarea {
             font-size: 16px !important;
         }
@@ -210,13 +422,12 @@
 
         /* Safe area handling para iPhone con notch / dynamic island */
         .safe-top {
-            padding-top: max(0.75rem, env(safe-area-inset-top));
+            padding-top: max(8px, env(safe-area-inset-top));
         }
         .safe-bottom {
-            padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+            padding-bottom: max(8px, env(safe-area-inset-bottom));
         }
 
-        /* Utilidad de scroll táctil y ocultar scrollbar */
         .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
@@ -225,14 +436,12 @@
             scrollbar-width: none;
         }
 
-        /* Tap highlight y feedback táctil */
         * {
             -webkit-tap-highlight-color: transparent;
         }
 
-        /* Micro animation utility */
         .animate-fade-in {
-            animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            animation: fadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
         }
 
         @keyframes fadeIn {
@@ -246,13 +455,32 @@
             }
         }
 
-        /* ==================== MODO CLARO (LIGHT MODE) ==================== */
+        /* ==================== MODO CLARO (LIGHT MODE GLASS + AMBIENT) ==================== */
         html.light {
-            --bg-canvas: #f3f5fa;
-            --bg-card: #ffffff;
-            --bg-elevated: #f1f5f9;
-            --border-subtle: rgba(15, 23, 42, 0.09);
+            --bg-canvas: #eef2f9;
+            --bg-card: rgba(255, 255, 255, 0.80);
+            --bg-elevated: rgba(255, 255, 255, 0.88);
+            --bg-modal: rgba(255, 255, 255, 0.95);
+            --bg-well: rgba(241, 245, 249, 0.85);
+
+            --text-primary: #0f172a;
+            --text-secondary: #334155;
+            --text-muted: #475569;
+            --text-subtle: #64748b;
+
+            --border-subtle: rgba(15, 23, 42, 0.08);
+            --border-mid: rgba(15, 23, 42, 0.12);
             --border-hover: rgba(79, 70, 229, 0.28);
+            --bevel-top: rgba(255, 255, 255, 0.95);
+
+            --shadow-l1: 0 8px 24px rgba(15, 23, 42, 0.06);
+            --shadow-l2: 0 10px 28px rgba(15, 23, 42, 0.08);
+            --shadow-l3: 0 24px 64px rgba(15, 23, 42, 0.16);
+
+            --ambient-primary: rgba(99, 102, 241, 0.12);
+            --ambient-warm: rgba(225, 29, 72, 0.055);
+            --ambient-cool: rgba(14, 165, 233, 0.075);
+            --grid-line: rgba(15, 23, 42, 0.032);
             color-scheme: light;
         }
 
@@ -261,52 +489,94 @@
             color: #0f172a;
         }
 
+        html.light #broadcastAmbientBg {
+            background-image:
+                radial-gradient(ellipse 70% 55% at 12% 0%, var(--ambient-primary) 0%, transparent 62%),
+                radial-gradient(ellipse 55% 45% at 92% 8%, var(--ambient-warm) 0%, transparent 58%),
+                radial-gradient(ellipse 65% 50% at 50% 100%, var(--ambient-cool) 0%, transparent 64%),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.5) 0%, rgba(238, 242, 249, 0.2) 100%);
+        }
+
+        html.light .login-fullbleed {
+            background-color: #eef2f9 !important;
+            background-image:
+                radial-gradient(ellipse 75% 60% at 20% 12%, rgba(99, 102, 241, 0.18) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 55% at 85% 88%, rgba(225, 29, 72, 0.10) 0%, transparent 60%),
+                linear-gradient(180deg, rgba(255, 255, 255, 0.45) 0%, rgba(238, 242, 249, 0.72) 100%) !important;
+        }
+
+        html.light .login-fullbleed::before {
+            background-image:
+                linear-gradient(to right, rgba(15, 23, 42, 0.035) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(15, 23, 42, 0.035) 1px, transparent 1px);
+        }
+
         html.light ::-webkit-scrollbar-thumb {
             background: rgba(15, 23, 42, 0.18);
         }
 
         html.light .glass-nav {
-            background: rgba(255, 255, 255, 0.92);
+            background: rgba(255, 255, 255, 0.84);
             border-bottom: 1px solid rgba(15, 23, 42, 0.08);
-            box-shadow: 0 1px 10px rgba(15, 23, 42, 0.04);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 20px rgba(15, 23, 42, 0.05);
         }
 
         html.light #igBottomNav {
-            background: rgba(255, 255, 255, 0.96) !important;
-            border-top-color: rgba(15, 23, 42, 0.1) !important;
-            box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.06);
+            background: rgba(255, 255, 255, 0.90) !important;
+            border-top-color: rgba(15, 23, 42, 0.09) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 -8px 28px rgba(15, 23, 42, 0.07);
         }
 
-        html.light #loginScreen {
-            background-color: #f3f5fa !important;
+        html.light .hero-broadcast-card {
+            background:
+                radial-gradient(ellipse 80% 70% at 0% 0%, rgba(99, 102, 241, 0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 65% 65% at 100% 100%, rgba(16, 185, 129, 0.09) 0%, transparent 60%),
+                rgba(255, 255, 255, 0.86) !important;
+            border-color: rgba(79, 70, 229, 0.22) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 12px 32px rgba(15, 23, 42, 0.08) !important;
+        }
+
+        html.light .glass-cam {
+            background-color: rgba(248, 250, 252, 0.84) !important;
+            border-color: rgba(15, 23, 42, 0.09) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+        }
+
+        html.light .tally-active-cam {
+            border-color: rgba(5, 150, 105, 0.45) !important;
+            background:
+                radial-gradient(ellipse 90% 80% at 0% 0%, rgba(16, 185, 129, 0.12) 0%, transparent 65%),
+                rgba(255, 255, 255, 0.92) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1), 0 4px 16px rgba(5, 150, 105, 0.12) !important;
         }
 
         html.light .surface-card,
         html.light [class*="bg-[#111319]"] {
-            background-color: #ffffff !important;
-            border-color: rgba(15, 23, 42, 0.1) !important;
-            box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+            background-color: rgba(255, 255, 255, 0.82) !important;
+            border-color: rgba(15, 23, 42, 0.09) !important;
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.95), 0 8px 24px rgba(15, 23, 42, 0.05);
         }
 
         html.light [class*="bg-[#161822]"] {
-            background-color: #f8fafc !important;
+            background-color: rgba(248, 250, 252, 0.92) !important;
             border-color: rgba(15, 23, 42, 0.12) !important;
         }
 
         html.light [class*="bg-[#090a0f]"] {
-            background-color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.94) !important;
         }
 
         html.light [class*="bg-black/20"],
         html.light [class*="bg-black/25"],
         html.light [class*="bg-black/30"],
         html.light [class*="bg-black/40"] {
-            background-color: #f1f5f9 !important;
+            background-color: rgba(241, 245, 249, 0.78) !important;
         }
 
         html.light [class*="bg-black/80"],
+        html.light [class*="bg-black/85"],
         html.light [class*="bg-black/90"] {
-            background-color: rgba(15, 23, 42, 0.55) !important;
+            background-color: rgba(15, 23, 42, 0.48) !important;
         }
 
         html.light [class*="bg-white/[0.02]"],
@@ -319,34 +589,34 @@
         }
 
         html.light [class*="border-white/"] {
-            border-color: rgba(15, 23, 42, 0.1) !important;
+            border-color: rgba(15, 23, 42, 0.09) !important;
         }
 
         html.light [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
-            border-color: rgba(15, 23, 42, 0.08) !important;
+            border-color: rgba(15, 23, 42, 0.07) !important;
         }
 
-        /* Tarjetas y botones con tintes oscuros -> pasteles limpios en modo claro */
+        /* Tarjetas con tintes oscuros -> tintes pasteles translúcidos en modo claro */
         html.light [class*="bg-indigo-950"],
         html.light [class*="from-indigo-950"] {
-            background: linear-gradient(135deg, #eef2ff 0%, #f5f3ff 100%) !important;
-            border-color: rgba(99, 102, 241, 0.25) !important;
+            background: linear-gradient(135deg, rgba(238, 242, 255, 0.88) 0%, rgba(245, 243, 255, 0.88) 100%) !important;
+            border-color: rgba(99, 102, 241, 0.24) !important;
         }
 
         html.light [class*="bg-emerald-950"],
         html.light [class*="from-emerald-950"] {
-            background: linear-gradient(135deg, #ecfdf5 0%, #eef2ff 100%) !important;
-            border-color: rgba(16, 185, 129, 0.3) !important;
+            background: linear-gradient(135deg, rgba(236, 253, 245, 0.90) 0%, rgba(238, 242, 255, 0.90) 100%) !important;
+            border-color: rgba(16, 185, 129, 0.28) !important;
         }
 
         html.light [class*="bg-amber-950"] {
-            background-color: #fffbeb !important;
-            border-color: rgba(217, 119, 6, 0.3) !important;
+            background-color: rgba(255, 251, 235, 0.92) !important;
+            border-color: rgba(217, 119, 6, 0.28) !important;
         }
 
         html.light [class*="bg-rose-950"] {
-            background-color: #fff1f2 !important;
-            border-color: rgba(225, 29, 72, 0.3) !important;
+            background-color: rgba(255, 241, 242, 0.92) !important;
+            border-color: rgba(225, 29, 72, 0.28) !important;
         }
 
         html.light [class*="bg-[#1e1b4b]"] {
@@ -358,7 +628,7 @@
             background-color: #c7d2fe !important;
         }
 
-        /* Tipografía de alto contraste en modo claro */
+        /* Contraste tipográfico WCAG AA+ en modo claro */
         html.light .text-white {
             color: #0f172a !important;
         }
@@ -421,8 +691,8 @@
         }
 
         html.light .checkbox-camara:not(:checked) + div {
-            background-color: #f1f5f9;
-            border-color: rgba(15, 23, 42, 0.14);
+            background-color: rgba(241, 245, 249, 0.9);
+            border-color: rgba(15, 23, 42, 0.12);
             color: #64748b;
         }
 
@@ -436,7 +706,7 @@
         html.light .tab-active {
             background-color: #ffffff !important;
             color: #4338ca !important;
-            box-shadow: 0 1px 4px rgba(15, 23, 42, 0.1);
+            box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
         }
 
         html.light input,
@@ -459,151 +729,153 @@
             color: #4f46e5 !important;
         }
         html.light #toastContainer .bg-zinc-900\/90 {
-            background-color: #ffffff !important;
+            background-color: rgba(255, 255, 255, 0.96) !important;
             color: #0f172a !important;
-            border-color: rgba(15, 23, 42, 0.14) !important;
+            border-color: rgba(15, 23, 42, 0.12) !important;
         }
     </style>
 </head>
 
-<body class="min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-100 flex flex-col justify-between">
+<body class="min-h-screen antialiased selection:bg-brand-500/30 selection:text-brand-100 flex flex-col justify-between relative">
+    <!-- LIENZO FULL-BLEED + LUZ AMBIENTAL DE ESTUDIO (DETRÁS DEL VIDRIO EN CAPAS) -->
+    <div id="broadcastAmbientBg" aria-hidden="true"></div>
 
-    <!-- ========================= PANTALLA DE LOGIN INICIAL (GATE / MURO DE ACCESO) ========================= -->
-    <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#090a0f] backdrop-blur-xl">
-        <!-- Botón rápido de tema Claro / Oscuro en Login -->
+    <!-- ========================= PANTALLA DE LOGIN FULL-BLEED HERO ========================= -->
+    <div id="loginScreen" class="login-fullbleed fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+        <!-- Botón rápido de tema Claro / Oscuro en Login (8pt: h-10 = 40px) -->
         <button type="button" onclick="toggleTemaApp()" title="Cambiar modo Claro / Oscuro"
-            class="absolute top-4 right-4 z-10 bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.1] text-zinc-300 px-3 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition active:scale-95">
+            class="glass-l2 absolute top-4 right-4 z-10 h-10 px-4 rounded-xl type-meta text-zinc-200 flex items-center gap-2 border border-white/[0.12] transition active:scale-95">
             <i class="theme-toggle-icon fas fa-sun text-amber-400"></i>
             <span class="theme-toggle-label">Claro</span>
         </button>
-        <!-- Glow effects de fondo -->
-        <div class="absolute -top-32 -left-32 w-80 h-80 bg-indigo-600/10 rounded-full blur-[100px] pointer-events-none"></div>
-        <div class="absolute -bottom-32 -right-32 w-80 h-80 bg-purple-600/10 rounded-full blur-[100px] pointer-events-none"></div>
 
-        <div class="surface-card p-6 sm:p-8 max-w-sm w-full space-y-6 text-center shadow-2xl border border-white/[0.1] relative">
-            <div class="w-20 h-20 mx-auto rounded-2xl overflow-hidden border border-white/10 shadow-xl shadow-purple-500/10 bg-black/40 p-1 flex items-center justify-center">
-                <img src="logo-pasmedia.png" alt="PASmedia" class="w-full h-full object-cover rounded-xl">
-            </div>
-            
-            <div class="space-y-1">
-                <h2 class="text-xl font-bold text-white tracking-tight">PASmedia Cámaras</h2>
-                <p class="text-xs text-zinc-400">Selecciona tu usuario e ingresa tu PIN para acceder al sistema.</p>
+        <!-- Consola de Acceso en Vidrio Capa 3 (padding 24px / 32px, gaps 16px / 24px) -->
+        <div class="glass-l3 p-6 sm:p-8 max-w-sm w-full space-y-6 text-center rounded-2xl relative z-10">
+            <div class="space-y-4">
+                <div class="w-16 h-16 mx-auto rounded-2xl overflow-hidden border border-white/15 shadow-xl bg-black/30 p-1 flex items-center justify-center">
+                    <img src="logo-pasmedia.png" alt="PASmedia" class="w-full h-full object-cover rounded-xl">
+                </div>
+                <div class="space-y-1">
+                    <span class="type-overline text-indigo-400 block">Control Room · Media</span>
+                    <h2 class="type-hero text-white">PASmedia Cámaras</h2>
+                    <p class="type-meta text-zinc-400">Selecciona tu usuario e ingresa tu PIN de acceso.</p>
+                </div>
             </div>
 
-            <div class="space-y-3.5 text-left">
-                <div>
-                    <label class="block text-[11px] font-mono text-zinc-400 uppercase tracking-wider mb-1.5">Usuario</label>
+            <div class="space-y-4 text-left">
+                <div class="space-y-2">
+                    <label class="block type-overline text-zinc-400">Usuario</label>
                     <div class="relative">
                         <select id="loginUsuarioSelect" 
-                            class="w-full bg-[#161822] border border-white/[0.12] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-3 py-2.5 text-sm text-white outline-none appearance-none cursor-pointer">
+                            class="w-full h-12 bg-[#161822] border border-white/[0.12] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-4 pr-10 text-sm text-white outline-none appearance-none cursor-pointer transition">
                             <option value="">-- Selecciona tu Nombre --</option>
                             <option value="Administrador General">Administrador General (Admin)</option>
                             <option value="Daniel Fernandez">Daniel Fernandez (Director)</option>
                         </select>
-                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400">
+                        <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-zinc-400">
                             <i class="fas fa-chevron-down text-xs"></i>
                         </div>
                     </div>
                 </div>
 
-                <div>
-                    <label class="block text-[11px] font-mono text-zinc-400 uppercase tracking-wider mb-1.5">PIN de Acceso</label>
-                    <input type="password" id="loginPinInput" placeholder="••••" maxlength="10" inputmode="numeric" pattern="[0-9]*"
-                        class="w-full bg-[#161822] border border-white/[0.12] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-3 text-center text-white text-lg outline-none tracking-[0.4em] font-mono">
+                <div class="space-y-2">
+                    <label class="block type-overline text-zinc-400">PIN de Acceso</label>
+                    <input type="password" id="loginPinInput" placeholder="••••••" maxlength="10" inputmode="numeric" pattern="[0-9]*"
+                        class="w-full h-12 bg-[#161822] border border-white/[0.12] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-4 text-center text-white text-lg outline-none tracking-[0.35em] tabular-nums transition">
                 </div>
 
-                <div id="loginErrorMsg" class="hidden text-xs text-rose-400 text-center bg-rose-500/10 border border-rose-500/20 py-2 px-3 rounded-lg"></div>
+                <div id="loginErrorMsg" class="hidden type-meta text-rose-400 text-center bg-rose-500/10 border border-rose-500/25 py-2 px-4 rounded-xl"></div>
 
                 <button id="btnLoginSubmit" onclick="ejecutarLogin()"
-                    class="w-full bg-brand-600 hover:bg-brand-500 active:scale-95 text-white py-3 rounded-xl text-xs font-semibold shadow-lg shadow-indigo-600/25 transition-all flex items-center justify-center space-x-2">
-                    <i class="fas fa-arrow-right-to-bracket"></i>
+                    class="w-full h-12 bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white rounded-xl text-sm font-semibold shadow-lg shadow-indigo-600/25 transition-all flex items-center justify-center gap-2 keep-white">
+                    <i class="fas fa-arrow-right-to-bracket text-xs"></i>
                     <span>Ingresar</span>
                 </button>
             </div>
 
-            <div class="pt-2 border-t border-white/[0.06] text-center">
-                <span class="text-[10px] text-zinc-500 font-mono tracking-wider">PASMEDIA TEAM · ACCESO SEGURO</span>
+            <div class="pt-4 border-t border-white/[0.08] text-center">
+                <span class="type-overline text-zinc-500">PASMEDIA TEAM · ACCESO SEGURO</span>
             </div>
         </div>
     </div>
 
-    <!-- TOP HEADER (Oculto hasta autenticarse) -->
+    <!-- TOP HEADER FULL-BLEED GLASS (64px altura estricta 8pt) -->
     <header id="mainAppHeader" class="hidden glass-nav sticky top-0 z-40 transition-all safe-top">
-        <div class="max-w-5xl mx-auto px-3.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between">
-            <!-- Brand Estilo Instagram con Logo Oficial PASmedia -->
-            <div class="flex items-center space-x-2.5 sm:space-x-3 min-w-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl ig-gradient-border p-[1.5px] flex items-center justify-center flex-shrink-0 shadow-md shadow-rose-500/10">
-                    <img src="logo-pasmedia.png" alt="PASmedia" class="w-full h-full rounded-[9px] object-cover">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+            <!-- Brand PASmedia -->
+            <div class="flex items-center gap-2 sm:gap-4 min-w-0">
+                <div class="w-10 h-10 rounded-xl ig-gradient-border p-[1.5px] flex items-center justify-center flex-shrink-0 shadow-md">
+                    <img src="logo-pasmedia.png" alt="PASmedia" class="w-full h-full rounded-[10px] object-cover">
                 </div>
-                <div class="truncate">
-                    <div class="flex items-center space-x-1.5 sm:space-x-2">
-                        <span class="text-base sm:text-xl font-extrabold tracking-tight bg-gradient-to-r from-amber-400 via-rose-500 to-fuchsia-500 bg-clip-text text-transparent">PASmedia</span>
-                        <span class="text-[9px] sm:text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-white/[0.08] text-zinc-300 border border-white/[0.08] flex-shrink-0">Cámaras</span>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span class="text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-amber-400 via-rose-500 to-indigo-400 bg-clip-text text-transparent">PASmedia</span>
+                        <span class="type-overline px-2 py-1 rounded-md bg-white/[0.06] text-zinc-300 border border-white/[0.08] flex-shrink-0">Cámaras</span>
                     </div>
-                    <p class="text-[10px] sm:text-[11px] text-zinc-400 font-medium leading-none mt-0.5 hidden xs:block sm:block truncate">Control y Asignación de Servicios</p>
+                    <p class="type-meta text-zinc-400 leading-none mt-1 hidden sm:block truncate opacity-80">Control y Asignación de Servicios</p>
                 </div>
             </div>
 
-            <!-- Role / User Profile, Theme, Help & Logout Buttons -->
-            <div class="flex items-center space-x-1.5 sm:space-x-2 flex-shrink-0">
-                <div class="text-right hidden xs:block sm:block">
-                    <span id="headerUserName" class="block text-[11px] sm:text-xs font-semibold text-white leading-tight max-w-[95px] sm:max-w-[150px] truncate">Usuario</span>
-                    <span id="headerUserRole" class="block text-[9px] sm:text-[10px] font-mono text-zinc-400 capitalize">Director</span>
+            <!-- Controles de Header (8pt: botones h-10 = 40px) -->
+            <div class="flex items-center gap-2 flex-shrink-0">
+                <div class="text-right hidden sm:block mr-2">
+                    <span id="headerUserName" class="block text-xs font-semibold text-white leading-tight max-w-[160px] truncate">Usuario</span>
+                    <span id="headerUserRole" class="block type-overline text-zinc-400 opacity-75">Director</span>
                 </div>
                 <button type="button" onclick="toggleTemaApp()" title="Cambiar modo Claro / Oscuro"
-                    class="bg-white/[0.04] hover:bg-amber-500/15 active:scale-95 border border-white/[0.08] hover:border-amber-500/30 text-zinc-300 px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center space-x-1 transition-all duration-200">
-                    <i class="theme-toggle-icon fas fa-sun text-[12px] text-amber-400"></i>
+                    class="h-10 w-10 bg-white/[0.04] hover:bg-amber-500/15 active:scale-95 border border-white/[0.08] hover:border-amber-500/30 text-zinc-300 rounded-xl flex items-center justify-center transition">
+                    <i class="theme-toggle-icon fas fa-sun text-xs text-amber-400"></i>
                 </button>
                 <button type="button" onclick="abrirModalAyudaRapida()" title="Guía rápida de uso"
-                    class="bg-white/[0.04] hover:bg-indigo-500/15 active:scale-95 border border-white/[0.08] hover:border-indigo-500/30 text-zinc-300 px-2.5 py-2 rounded-xl text-xs font-semibold flex items-center transition-all duration-200">
-                    <i class="fas fa-circle-question text-[12px] text-indigo-400"></i>
+                    class="h-10 w-10 bg-white/[0.04] hover:bg-indigo-500/15 active:scale-95 border border-white/[0.08] hover:border-indigo-500/30 text-zinc-300 rounded-xl flex items-center justify-center transition">
+                    <i class="fas fa-circle-question text-xs text-indigo-400"></i>
                 </button>
                 <button onclick="abrirModalPerfilUsuario()" id="btnPerfilHeader" title="Mi Perfil, Likes y PIN"
-                    class="hidden sm:flex bg-white/[0.04] hover:bg-indigo-500/15 active:scale-95 border border-white/[0.08] hover:border-indigo-500/30 text-zinc-300 hover:text-indigo-300 px-2.5 py-2 rounded-xl text-xs font-semibold items-center space-x-1.5 transition-all duration-200">
-                    <i class="far fa-user text-[11px] text-indigo-400"></i>
-                    <span class="tracking-wide">Perfil</span>
+                    class="hidden sm:flex h-10 px-4 bg-white/[0.04] hover:bg-indigo-500/15 active:scale-95 border border-white/[0.08] hover:border-indigo-500/30 text-zinc-200 hover:text-indigo-300 rounded-xl text-xs font-semibold items-center gap-2 transition">
+                    <i class="far fa-user text-xs text-indigo-400"></i>
+                    <span>Perfil</span>
                 </button>
                 <button onclick="cerrarSesion()" id="btnAdminState" title="Cerrar Sesión"
-                    class="group relative bg-white/[0.04] hover:bg-rose-500/10 active:scale-95 border border-white/[0.08] hover:border-rose-500/30 text-zinc-300 hover:text-rose-400 px-2.5 py-2 sm:px-3 rounded-xl text-xs font-semibold flex items-center space-x-1.5 transition-all duration-200">
-                    <span id="roleIndicatorDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 group-hover:bg-rose-400 transition-colors"></span>
-                    <i class="fas fa-right-from-bracket text-[11px]"></i>
-                    <span class="tracking-wide hidden sm:inline">Salir</span>
+                    class="group relative h-10 px-3 sm:px-4 bg-white/[0.04] hover:bg-rose-500/15 active:scale-95 border border-white/[0.08] hover:border-rose-500/30 text-zinc-300 hover:text-rose-400 rounded-xl text-xs font-semibold flex items-center gap-2 transition">
+                    <span id="roleIndicatorDot" class="w-2 h-2 rounded-full bg-emerald-400 group-hover:bg-rose-400 transition-colors"></span>
+                    <i class="fas fa-right-from-bracket text-xs"></i>
+                    <span class="hidden sm:inline">Salir</span>
                 </button>
             </div>
         </div>
 
-        <!-- SEGMENTED NAVIGATION TABS -->
-        <div id="topNavBarContainer" class="border-t border-white/[0.05] bg-black/20">
-            <div class="max-w-5xl mx-auto px-2 sm:px-6 py-1.5 sm:py-2">
-                <nav class="flex p-1 bg-white/[0.03] border border-white/[0.06] rounded-xl text-xs font-medium space-x-1 overflow-x-auto no-scrollbar scroll-smooth">
+        <!-- SEGMENTED NAVIGATION TABS (8pt: py-2, botones h-10 = 40px) -->
+        <div id="topNavBarContainer" class="border-t border-white/[0.06] bg-black/20">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 py-2">
+                <nav class="flex p-1 bg-white/[0.03] border border-white/[0.06] rounded-xl text-xs font-medium gap-1 overflow-x-auto no-scrollbar scroll-smooth">
                     <button id="tab-dashboard-btn" onclick="switchTab('dashboard')"
-                        class="tab-btn hidden sm:flex flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 tab-active items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
-                        <i class="fas fa-layer-group text-[11px]"></i>
+                        class="tab-btn hidden sm:flex flex-1 min-w-[88px] h-10 px-4 tab-active items-center justify-center gap-2 text-center whitespace-nowrap active:scale-95 transition">
+                        <i class="fas fa-layer-group text-xs"></i>
                         <span>Servicios</span>
                     </button>
                     <button id="tab-registro-btn" onclick="switchTab('registro')"
-                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
-                        <i class="fas fa-calendar-plus text-[11px]"></i>
+                        class="tab-btn hidden flex-1 min-w-[88px] h-10 px-4 items-center justify-center gap-2 text-center whitespace-nowrap active:scale-95 transition">
+                        <i class="fas fa-calendar-plus text-xs"></i>
                         <span>Planear</span>
                     </button>
                     <button id="tab-estadisticas-btn" onclick="switchTab('estadisticas')"
-                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
-                        <i class="fas fa-chart-pie text-[11px]"></i>
+                        class="tab-btn hidden flex-1 min-w-[88px] h-10 px-4 items-center justify-center gap-2 text-center whitespace-nowrap active:scale-95 transition">
+                        <i class="fas fa-chart-pie text-xs"></i>
                         <span>Estadísticas</span>
                     </button>
                     <button id="tab-equipo-btn" onclick="switchTab('equipo')"
-                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
-                        <i class="fas fa-users text-[11px]"></i>
+                        class="tab-btn hidden flex-1 min-w-[88px] h-10 px-4 items-center justify-center gap-2 text-center whitespace-nowrap active:scale-95 transition">
+                        <i class="fas fa-users text-xs"></i>
                         <span>Equipo</span>
                     </button>
                     <button id="tab-usuarios-btn" onclick="switchTab('usuarios')"
-                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 flex items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
-                        <i class="fas fa-user-shield text-[11px]"></i>
+                        class="tab-btn hidden flex-1 min-w-[88px] h-10 px-4 flex items-center justify-center gap-2 text-center whitespace-nowrap active:scale-95 transition">
+                        <i class="fas fa-user-shield text-xs"></i>
                         <span>Usuarios</span>
                     </button>
                     <button id="tab-auditoria-btn" onclick="switchTab('auditoria')"
-                        class="tab-btn hidden flex-1 min-w-[76px] sm:min-w-[90px] py-2 px-2.5 sm:px-3 flex items-center justify-center space-x-1 sm:space-x-1.5 text-center whitespace-nowrap active:scale-95 transition">
-                        <i class="fas fa-clock-rotate-left text-[11px]"></i>
+                        class="tab-btn hidden flex-1 min-w-[88px] h-10 px-4 flex items-center justify-center gap-2 text-center whitespace-nowrap active:scale-95 transition">
+                        <i class="fas fa-clock-rotate-left text-xs"></i>
                         <span>Auditoría</span>
                     </button>
                 </nav>
@@ -611,265 +883,272 @@
         </div>
     </header>
 
-    <!-- MAIN CONTAINER (Oculto hasta autenticarse) -->
-    <main id="mainAppContainer" class="hidden max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
+    <!-- MAIN CONTAINER (8pt Grid: px-4 sm:px-6, py-4 sm:py-6, space-y-6) -->
+    <main id="mainAppContainer" class="hidden max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex-1 w-full space-y-6">
 
-        <!-- ========================= SECCIÓN: DASHBOARD ========================= -->
-        <section id="sec-dashboard" class="space-y-4 animate-fade-in">
-            <!-- Tarjeta Resumen Destacada (Próximo / Último Servicio y Tu Cámara) -->
+        <!-- ========================= SECCIÓN: DASHBOARD (BROADCAST RUNDOWN + FEED) ========================= -->
+        <section id="sec-dashboard" class="space-y-6 animate-fade-in">
+            <!-- Punto Focal Principal: Servicio Activo / Próximo Rundown -->
             <div id="tarjetaServicioDestacado" class="hidden"></div>
 
-            <!-- Header de Feed + Buscador y Filtros Rápidos -->
-            <div class="space-y-2.5 pb-1 border-b border-white/[0.06]">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-2">
-                        <span class="w-2 h-2 rounded-full bg-rose-500 animate-pulse"></span>
-                        <h2 class="text-sm sm:text-base font-bold text-white tracking-tight flex items-center gap-1.5">
-                            <i class="fas fa-film text-xs text-rose-400"></i> Feed de Servicios
-                        </h2>
-                        <span id="contadorFeedServicios" class="text-[10px] font-mono text-zinc-400 bg-white/[0.05] px-2 py-0.5 rounded-full hidden"></span>
+            <!-- Cabecera del Feed + Buscador y Filtros (8pt Grid) -->
+            <div class="space-y-4">
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                        <h2 class="type-section text-white">Feed de Servicios</h2>
+                        <span id="contadorFeedServicios" class="type-overline tabular-nums text-zinc-400 bg-white/[0.05] px-2 py-1 rounded-full hidden"></span>
                     </div>
-                    <button onclick="cargarDatos()" title="Recargar datos" class="text-xs text-zinc-400 hover:text-white flex items-center space-x-1 px-2.5 py-1 rounded-lg hover:bg-white/[0.05] transition">
+                    <button onclick="cargarDatos()" title="Recargar datos"
+                        class="h-8 px-3 rounded-lg text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/[0.06] flex items-center gap-1 transition">
                         <i class="fas fa-rotate-right text-[11px]"></i>
                         <span class="hidden sm:inline">Actualizar</span>
                     </button>
                 </div>
 
-                <!-- Buscador + Chips de filtro -->
-                <div class="flex flex-col sm:flex-row gap-2 pb-2">
+                <!-- Barra de Búsqueda + Filtros (h-10 = 40px) -->
+                <div class="flex flex-col sm:flex-row gap-2">
                     <div class="relative flex-1">
-                        <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"><i class="fas fa-magnifying-glass"></i></span>
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-500 text-xs"><i class="fas fa-magnifying-glass"></i></span>
                         <input type="text" id="buscarFeedServicios" oninput="renderizarFeedServicios()"
                             placeholder="Buscar por camarógrafo, director, fecha o nota..."
-                            class="w-full pl-8 pr-8 py-2 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl text-xs text-white placeholder-zinc-500 outline-none transition">
+                            class="w-full h-10 pl-10 pr-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl text-sm text-white placeholder-zinc-500 outline-none transition">
                         <button type="button" id="btnLimpiarBuscarFeed" onclick="limpiarBusquedaFeed()"
-                            class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white text-xs p-0.5">
-                            <i class="fas fa-times-circle"></i>
+                            class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white w-8 h-8 flex items-center justify-center">
+                            <i class="fas fa-times-circle text-xs"></i>
                         </button>
                     </div>
-                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                    <div class="flex items-center gap-2 flex-shrink-0">
                         <button type="button" id="chipFiltroTodos" onclick="cambiarModoFiltroFeed('todos')"
-                            class="px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-indigo-500/20 text-indigo-200 border-indigo-500/40">
+                            class="h-10 px-4 rounded-xl text-xs font-semibold transition border bg-indigo-500/20 text-indigo-200 border-indigo-500/40">
                             Todos
                         </button>
                         <button type="button" id="chipFiltroMios" onclick="cambiarModoFiltroFeed('mios')"
-                            class="px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-white/[0.03] text-zinc-400 hover:text-white border-white/[0.08]">
-                            <i class="fas fa-user-check mr-1 text-[10px]"></i> Mis servicios
+                            class="h-10 px-4 rounded-xl text-xs font-semibold transition border bg-white/[0.03] text-zinc-400 hover:text-white border-white/[0.08] flex items-center gap-1">
+                            <i class="fas fa-user-check text-[11px]"></i>
+                            <span>Mis servicios</span>
                         </button>
                     </div>
                 </div>
             </div>
 
-            <!-- Contenedor dinámico de servicios (Posts estilo Instagram) -->
-            <div id="listaServicios" class="space-y-5"></div>
+            <!-- Contenedor dinámico de servicios (gap 24px = space-y-6) -->
+            <div id="listaServicios" class="space-y-6"></div>
         </section>
 
-        <!-- ========================= SECCIÓN: PLANEAR SERVICIO ========================= -->
-        <section id="sec-registro" class="hidden space-y-5 animate-fade-in">
+        <!-- ========================= SECCIÓN: PLANEAR SERVICIO (BROADCAST CONSOLE 8PT) ========================= -->
+        <section id="sec-registro" class="hidden space-y-6 animate-fade-in">
             <div class="surface-card p-4 sm:p-6 space-y-6">
 
-                <!-- Header de Formulario -->
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-white/[0.06]">
-                    <div>
-                        <h2 id="formServiceTitle" class="text-base sm:text-lg font-bold text-white tracking-tight flex items-center">
-                            <i class="fas fa-sliders text-indigo-400 mr-2 text-sm"></i> Registrar / Planear Servicio
+                <!-- Header de Formulario (Jerarquía clara: título principal + acciones secundarias discretas) -->
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-white/[0.06]">
+                    <div class="space-y-1">
+                        <h2 id="formServiceTitle" class="type-section text-white flex items-center gap-2">
+                            <i class="fas fa-sliders text-indigo-400 text-sm"></i>
+                            <span>Registrar / Planear Servicio</span>
                         </h2>
-                        <p class="text-xs text-zinc-400 mt-0.5">Asigna cámaras y operadores para el próximo servicio.</p>
+                        <p class="type-meta text-zinc-400 opacity-80">Asigna cámaras, operadores y presets para el próximo servicio.</p>
                     </div>
 
-                    <div class="flex items-center space-x-2 w-full sm:w-auto justify-end flex-wrap gap-2">
+                    <div class="flex items-center w-full sm:w-auto justify-end flex-wrap gap-2">
                         <button type="button" onclick="copiarServicioAnterior()"
-                            class="bg-indigo-500/10 hover:bg-indigo-500/20 active:scale-95 text-indigo-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-indigo-500/20 flex items-center"
+                            class="h-8 px-3 bg-white/[0.04] hover:bg-white/[0.08] active:scale-95 text-zinc-300 hover:text-white rounded-lg text-xs font-medium transition border border-white/[0.08] flex items-center gap-1"
                             title="Cargar todo (personas y presets) del último servicio registrado">
-                            <i class="fas fa-copy mr-1.5 text-[11px]"></i> Copiar Anterior
+                            <i class="fas fa-copy text-[11px] opacity-75"></i>
+                            <span>Copiar Anterior</span>
                         </button>
                         <button type="button" onclick="limpiarFormularioCompleto()"
-                            class="bg-rose-500/10 hover:bg-rose-500/20 active:scale-95 text-rose-300 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all border border-rose-500/20 flex items-center"
+                            class="h-8 px-3 bg-white/[0.03] hover:bg-rose-500/15 active:scale-95 text-zinc-400 hover:text-rose-300 rounded-lg text-xs font-medium transition border border-white/[0.08] hover:border-rose-500/30 flex items-center gap-1"
                             title="Borrar todo el formulario">
-                            <i class="fas fa-trash-can mr-1.5 text-[11px]"></i> Limpiar
+                            <i class="fas fa-trash-can text-[11px] opacity-75"></i>
+                            <span>Limpiar</span>
                         </button>
                         <button id="btnCancelEditService" onclick="resetServiceForm()"
-                            class="hidden text-xs text-zinc-400 hover:text-white underline underline-offset-4 px-2 py-1 transition">Cancelar edición</button>
+                            class="hidden h-8 px-2 text-xs text-zinc-400 hover:text-white underline underline-offset-4 transition">Cancelar edición</button>
                     </div>
                 </div>
 
                 <input type="hidden" id="regServicioId" value="">
 
-                <!-- BARRA DE PROGRESO PASO A PASO (3 PASOS FÁCILES) -->
+                <!-- BARRA DE PROGRESO PASO A PASO (8pt: h-10 = 40px, gap-2 = 8px) -->
                 <div class="space-y-2">
                     <div class="flex items-center justify-between gap-2">
-                        <span id="wizardSubtituloPaso" class="text-[11px] font-semibold text-indigo-300">Paso 1 de 3 · Servicio y equipo disponible</span>
+                        <span id="wizardSubtituloPaso" class="type-meta font-semibold text-indigo-300">Paso 1 de 3 · Servicio y equipo disponible</span>
                         <button type="button" id="btnToggleModoWizard" onclick="toggleModoWizardPlanear()"
-                            class="text-[11px] text-zinc-400 hover:text-indigo-300 underline underline-offset-2 transition flex-shrink-0">
+                            class="type-meta text-zinc-400 hover:text-indigo-300 underline underline-offset-2 transition flex-shrink-0">
                             Ver todo junto
                         </button>
                     </div>
-                    <div id="wizardStepperBar" class="grid grid-cols-3 gap-1.5 sm:gap-2">
+                    <div id="wizardStepperBar" class="grid grid-cols-3 gap-2">
                         <button type="button" id="wizardBtn1" onclick="irAPasoPlanear(1)"
-                            class="py-2.5 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 bg-brand-600 text-white border-brand-500 shadow-sm keep-white">
-                            <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px] font-mono">1</span>
+                            class="h-10 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 bg-brand-600 text-white border-brand-500 shadow-sm keep-white">
+                            <span class="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px] tabular-nums">1</span>
                             <span class="truncate">Servicio</span>
                         </button>
                         <button type="button" id="wizardBtn2" onclick="irAPasoPlanear(2)"
-                            class="py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white">
-                            <span class="w-5 h-5 rounded-full bg-white/[0.08] flex items-center justify-center text-[10px] font-mono">2</span>
+                            class="h-10 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-2 bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white">
+                            <span class="w-5 h-5 rounded-full bg-white/[0.08] flex items-center justify-center text-[10px] tabular-nums">2</span>
                             <span class="truncate">Cámaras</span>
                         </button>
                         <button type="button" id="wizardBtn3" onclick="irAPasoPlanear(3)"
-                            class="py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white">
-                            <span class="w-5 h-5 rounded-full bg-white/[0.08] flex items-center justify-center text-[10px] font-mono">3</span>
+                            class="h-10 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-2 bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white">
+                            <span class="w-5 h-5 rounded-full bg-white/[0.08] flex items-center justify-center text-[10px] tabular-nums">3</span>
                             <span class="truncate">Guardar</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- ==================== WIZARD PASO 1: SERVICIO Y EQUIPO ==================== -->
-                <div id="wizardPaso1" class="space-y-5 animate-fade-in">
+                <div id="wizardPaso1" class="space-y-6 animate-fade-in">
 
-                <!-- SELECTOR RÁPIDO DE PLANES PLANNING CENTER (UNIFICADO) -->
-                <div class="bg-indigo-950/30 border border-indigo-500/25 rounded-2xl p-3 sm:p-4 space-y-2.5">
+                <!-- SELECTOR RÁPIDO DE PLANES PLANNING CENTER (Punto focal Paso 1) -->
+                <div class="hero-broadcast-card p-4 space-y-4">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2">
-                        <div class="flex items-center space-x-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span class="text-xs font-bold text-indigo-300 uppercase tracking-wider font-mono flex items-center">
-                                <i class="fas fa-calendar-check mr-1.5 text-indigo-400"></i> Servicios de Planning Center
+                        <div class="flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                            <span class="type-overline text-indigo-300 flex items-center gap-1">
+                                <i class="fas fa-calendar-check text-indigo-400"></i>
+                                <span>Servicios de Planning Center</span>
                             </span>
                         </div>
-                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-1.5">
-                            <span id="pcoPlanesStatus" class="text-[10px] sm:text-[11px] text-zinc-400 truncate max-w-[150px] sm:max-w-none mr-1">Selecciona el plan</span>
+                        <div class="flex items-center justify-between sm:justify-end w-full sm:w-auto gap-2">
+                            <span id="pcoPlanesStatus" class="type-meta text-zinc-400 opacity-80 truncate max-w-[160px] sm:max-w-none tabular-nums">Selecciona el plan</span>
                             <button type="button" onclick="importarPlanServicesDirecto(this)" id="btnRecargarPlanesPco"
-                                class="bg-[#1e1b4b] hover:bg-[#312e81] active:scale-95 text-indigo-100 hover:text-white px-3 py-1.5 rounded-xl text-[11px] font-semibold transition flex items-center border border-indigo-500/35 shadow-sm flex-shrink-0"
+                                class="h-10 px-4 bg-brand-600 hover:bg-brand-500 active:scale-95 text-white rounded-xl text-xs font-semibold transition flex items-center gap-2 shadow-md shadow-indigo-600/20 flex-shrink-0 keep-white"
                                 title="Traer planes nuevos y camarógrafos en vivo desde Planning Center">
-                                <i class="fas fa-rotate mr-1.5 text-[10px] text-indigo-300"></i> <span>Sincronizar Services</span>
+                                <i class="fas fa-rotate text-xs"></i>
+                                <span>Sincronizar Services</span>
                             </button>
                             <button type="button" id="btnConfigWorkerPco" onclick="abrirModalPlanningCenter()"
-                                class="hidden bg-[#161822] hover:bg-[#24283b] active:scale-95 text-zinc-400 hover:text-indigo-300 px-2 py-1.5 rounded-xl text-xs transition-all border border-white/[0.08] flex items-center shadow-sm flex-shrink-0"
+                                class="hidden h-10 w-10 bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-zinc-300 hover:text-white rounded-xl text-xs transition border border-white/[0.1] flex items-center justify-center flex-shrink-0"
                                 title="Configurar conexión Cloudflare Worker (Planning Center)">
-                                <i class="fas fa-gear text-[11px]"></i>
+                                <i class="fas fa-gear text-xs"></i>
                             </button>
                         </div>
                     </div>
                     <!-- BANNER DE SERVICIO DE HOY SUGERIDO -->
-                    <div id="bannerPlanPcoHoy" class="hidden bg-indigo-500/15 border border-indigo-500/30 rounded-xl p-3 flex items-center justify-between gap-2">
-                        <div class="flex items-center space-x-2 min-w-0">
-                            <span class="w-2 h-2 rounded-full bg-indigo-400 animate-ping"></span>
+                    <div id="bannerPlanPcoHoy" class="hidden bg-indigo-500/15 border border-indigo-500/30 rounded-xl p-4 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 flex-shrink-0"></span>
                             <div class="truncate">
-                                <span class="text-[11px] font-bold text-indigo-200 block uppercase tracking-wider">¡Hay un servicio programado para hoy!</span>
-                                <span id="bannerPlanPcoHoyTexto" class="text-xs text-white truncate block"></span>
+                                <span class="type-overline text-indigo-200 block">Servicio programado hoy</span>
+                                <span id="bannerPlanPcoHoyTexto" class="type-meta text-white truncate block tabular-nums"></span>
                             </div>
                         </div>
                         <button type="button" id="btnCargarPlanHoyAuto"
-                            class="bg-brand-600 hover:bg-brand-500 active:scale-95 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shadow-md transition flex items-center">
-                            <i class="fas fa-bolt mr-1.5 text-[11px]"></i> Cargar Ahora
+                            class="h-10 bg-brand-600 hover:bg-brand-500 active:scale-95 text-white px-4 rounded-xl text-xs font-semibold whitespace-nowrap shadow-md transition flex items-center gap-1 keep-white">
+                            <i class="fas fa-bolt text-xs"></i>
+                            <span>Cargar</span>
                         </button>
                     </div>
 
                     <div class="relative">
                         <select id="selectPlanPcoDirecto" onchange="aplicarPlanPcoSeleccionado(this.value)"
-                            class="w-full bg-[#161822] border border-indigo-500/30 focus:border-indigo-400 rounded-xl p-3 text-xs sm:text-sm text-white outline-none cursor-pointer">
+                            class="w-full h-12 bg-[#161822] border border-indigo-500/30 focus:border-indigo-400 rounded-xl px-4 text-sm text-white outline-none cursor-pointer tabular-nums transition">
                             <option value="">-- Plan programado para hoy --</option>
                         </select>
                     </div>
-                    <div class="flex justify-between items-center text-[11px] pt-0.5">
+                    <div class="flex justify-between items-center type-meta">
                         <span id="pcoFiltroModoTexto" class="text-zinc-400">Mostrando: <b class="text-indigo-300">Solo el servicio de hoy</b></span>
                         <button type="button" onclick="toggleMostrarTodosLosPlanes()" id="btnToggleModoPlanes"
-                            class="text-indigo-400 hover:text-indigo-300 underline underline-offset-2 transition text-[10px] sm:text-[11px]">
+                            class="text-indigo-400 hover:text-indigo-300 underline underline-offset-2 transition">
                             Ver todos los planes
                         </button>
                     </div>
                 </div>
 
-                <!-- Liderazgo: Realizador, Switcher, Fecha & Quién llenó los blancos -->
-                <div class="space-y-3 bg-black/20 p-3.5 sm:p-4 rounded-2xl border border-white/[0.06]">
-                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5">
+                <!-- Liderazgo: Realizador, Switcher, Fecha & Quién llenó (8pt: p-4, gap-4) -->
+                <div class="glass-well p-4 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
                         <!-- Realizador / Dirección de Cámaras -->
-                        <div class="sm:col-span-4 min-w-0 space-y-1.5">
-                            <label class="block text-xs font-semibold text-zinc-300 flex items-center justify-between">
-                                <span><i class="fas fa-video text-indigo-400 mr-1 text-[11px]"></i> Realizador / Dir.</span>
-                                <span class="text-[10px] text-zinc-500 font-normal">PAS Media</span>
+                        <div class="sm:col-span-4 min-w-0 space-y-2">
+                            <label class="block type-overline text-zinc-400 flex items-center gap-1">
+                                <i class="fas fa-video text-indigo-400"></i>
+                                <span>Realizador / Dir.</span>
                             </label>
                             <div class="relative">
                                 <select id="regRealizador" onchange="actualizarOpcionesQuienLleno()"
-                                    class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-2.5 text-xs sm:text-sm text-white outline-none transition appearance-none cursor-pointer">
+                                    class="w-full h-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-4 pr-10 text-sm text-white outline-none transition appearance-none cursor-pointer">
                                 </select>
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400">
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-zinc-400">
                                     <i class="fas fa-chevron-down text-xs"></i>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Switcher -->
-                        <div class="sm:col-span-4 min-w-0 space-y-1.5">
-                            <label class="block text-xs font-semibold text-zinc-300 flex items-center justify-between">
-                                <span><i class="fas fa-sliders text-indigo-400 mr-1 text-[11px]"></i> Switcher</span>
-                                <span class="text-[10px] text-zinc-500 font-normal">PAS Media</span>
+                        <div class="sm:col-span-4 min-w-0 space-y-2">
+                            <label class="block type-overline text-zinc-400 flex items-center gap-1">
+                                <i class="fas fa-sliders text-indigo-400"></i>
+                                <span>Switcher</span>
                             </label>
                             <div class="relative">
                                 <select id="regSwitcher" onchange="actualizarOpcionesQuienLleno()"
-                                    class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-2.5 text-xs sm:text-sm text-white outline-none transition appearance-none cursor-pointer">
+                                    class="w-full h-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-4 pr-10 text-sm text-white outline-none transition appearance-none cursor-pointer">
                                 </select>
-                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-3 text-zinc-400">
+                                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-zinc-400">
                                     <i class="fas fa-chevron-down text-xs"></i>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Fecha del servicio -->
-                        <div class="sm:col-span-4 min-w-0 space-y-1.5">
-                            <label class="block text-xs font-semibold text-zinc-300 flex items-center justify-between">
-                                <span><i class="fas fa-calendar-day text-indigo-400 mr-1 text-[11px]"></i> Fecha del servicio</span>
+                        <div class="sm:col-span-4 min-w-0 space-y-2">
+                            <label class="block type-overline text-zinc-400 flex items-center gap-1">
+                                <i class="fas fa-calendar-day text-indigo-400"></i>
+                                <span>Fecha del servicio</span>
                             </label>
                             <input type="date" id="regFecha"
-                                class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-2.5 text-xs sm:text-sm text-white outline-none transition">
+                                class="w-full h-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-4 text-sm text-white outline-none transition tabular-nums">
                         </div>
                     </div>
 
-                    <!-- Diferenciador: Quién completó los blancos en la app -->
-                    <div class="pt-2 border-t border-white/[0.05] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                        <div class="flex items-center space-x-1.5 text-xs text-zinc-400">
+                    <!-- Diferenciador: Quién completó los blancos -->
+                    <div class="pt-4 border-t border-white/[0.06] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 type-meta text-zinc-400">
                             <i class="fas fa-signature text-indigo-400 text-xs"></i>
-                            <span class="font-medium text-zinc-300">Llenó los blancos en la app:</span>
+                            <span>Llenó los blancos en la app:</span>
                         </div>
-                        <div id="contenedorQuienLleno" class="flex flex-wrap items-center gap-1.5 text-xs">
+                        <div id="contenedorQuienLleno" class="flex flex-wrap items-center gap-2 text-xs">
                             <!-- Se genera dinámicamente con botones/badges seleccionables -->
                         </div>
                         <input type="hidden" id="regLlenadoPor" value="">
                     </div>
                 </div>
 
-                <!-- PASO 1: Camarógrafos Disponibles Hoy -->
-                <div class="bg-black/30 p-4 sm:p-5 rounded-2xl border border-white/[0.06] space-y-3 relative">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center space-x-1.5">
-                            <span class="w-4 h-4 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-[10px] font-mono">1</span>
+                <!-- Equipo Presente: Camarógrafos Disponibles Hoy -->
+                <div class="glass-well p-4 space-y-4 relative">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="type-overline text-indigo-300 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-indigo-500/20 text-indigo-300 flex items-center justify-center text-[10px] tabular-nums">1</span>
                             <span>Camarógrafos Disponibles Hoy</span>
                         </h3>
-                        <span class="text-[11px] text-zinc-500">Agrega al equipo presente</span>
+                        <span class="type-meta text-zinc-500 opacity-80">Agrega al equipo presente</span>
                     </div>
 
                     <div class="relative">
                         <div class="relative flex items-center">
-                            <span class="absolute left-3.5 text-zinc-400 text-xs"><i class="fas fa-magnifying-glass"></i></span>
+                            <span class="absolute left-4 text-zinc-400 text-xs"><i class="fas fa-magnifying-glass"></i></span>
                             <input type="text" id="inputCamarografoHoy" placeholder="Escribe el nombre del camarógrafo..."
                                 oninput="filtrarCamarografosMovil(this.value)"
                                 onfocus="filtrarCamarografosMovil(this.value)"
-                                class="w-full pl-9 pr-3 py-2.5 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl text-sm text-white outline-none transition">
+                                class="w-full h-10 pl-10 pr-4 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl text-sm text-white outline-none transition">
                         </div>
 
-                        <!-- Dropdown de Sugerencias -->
+                        <!-- Dropdown de Sugerencias (Glass L3) -->
                         <div id="sugerenciasDropdown"
-                            class="hidden absolute left-0 right-0 mt-1.5 bg-[#161822] border border-white/[0.12] rounded-xl shadow-2xl max-h-52 overflow-y-auto z-50 divide-y divide-white/[0.04]">
+                            class="hidden absolute left-0 right-0 mt-2 rounded-xl max-h-56 overflow-y-auto z-50 divide-y divide-white/[0.06]">
                         </div>
                     </div>
 
-                    <!-- Tags de Asistentes Seleccionados -->
-                    <div id="contenedorEtiquetasAsistentes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 pt-1"></div>
+                    <!-- Tags de Asistentes Seleccionados (8pt: gap-2) -->
+                    <div id="contenedorEtiquetasAsistentes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
                 </div>
 
-                <!-- Navegación inferior Paso 1 -->
-                <div class="wizard-nav-bar pt-1 flex justify-end">
+                <!-- Navegación inferior Paso 1 (h-12 = 48px) -->
+                <div class="wizard-nav-bar pt-2 flex justify-end">
                     <button type="button" onclick="irAPasoPlanear(2)"
-                        class="w-full sm:w-auto bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-brand-500/20 transition text-sm flex items-center justify-center gap-2 keep-white">
+                        class="w-full sm:w-auto h-12 bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold px-6 rounded-xl shadow-lg shadow-brand-500/20 transition text-sm flex items-center justify-center gap-2 keep-white">
                         <span>Siguiente: Cámaras y Presets</span>
                         <i class="fas fa-arrow-right text-xs"></i>
                     </button>
@@ -877,70 +1156,73 @@
                 </div><!-- /wizardPaso1 -->
 
                 <!-- ==================== WIZARD PASO 2: CÁMARAS Y PRESETS ==================== -->
-                <div id="wizardPaso2" class="hidden space-y-5 animate-fade-in">
+                <div id="wizardPaso2" class="hidden space-y-6 animate-fade-in">
 
-                <!-- PASO 2: Cámaras Activas Hoy -->
-                <div class="bg-black/30 p-4 sm:p-5 rounded-2xl border border-white/[0.06] space-y-4">
+                <!-- Cámaras Activas Hoy (8pt: h-10 = 40px, gap-2 = 8px) -->
+                <div class="glass-well p-4 space-y-4">
                     <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1">
-                        <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center space-x-1.5">
-                            <span class="w-4 h-4 rounded-full bg-white/10 text-white flex items-center justify-center text-[10px] font-mono">2</span>
+                        <h3 class="type-overline text-zinc-300 flex items-center gap-2">
+                            <span class="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center text-[10px] tabular-nums">2</span>
                             <span>Cámaras Activas Hoy</span>
                         </h3>
-                        <p class="text-[11px] text-zinc-500">Activa o desactiva las cámaras según el setup del evento</p>
+                        <p class="type-meta text-zinc-500 opacity-80">Activa solo las cámaras en uso</p>
                     </div>
 
                     <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
                         <label class="cursor-pointer text-center">
                             <input type="checkbox" id="chkActiva1" class="hidden checkbox-camara" onchange="toggleVisibilidadCamara(1)" checked>
-                            <div class="border rounded-xl py-2.5 text-xs font-bold font-mono transition-all duration-150">CAM 1</div>
+                            <div class="border rounded-xl h-10 flex items-center justify-center text-xs font-bold tabular-nums transition-all duration-150">CAM 1</div>
                         </label>
                         <label class="cursor-pointer text-center">
                             <input type="checkbox" id="chkActiva2" class="hidden checkbox-camara" onchange="toggleVisibilidadCamara(2)" checked>
-                            <div class="border rounded-xl py-2.5 text-xs font-bold font-mono transition-all duration-150">CAM 2</div>
+                            <div class="border rounded-xl h-10 flex items-center justify-center text-xs font-bold tabular-nums transition-all duration-150">CAM 2</div>
                         </label>
                         <label class="cursor-pointer text-center">
                             <input type="checkbox" id="chkActiva3" class="hidden checkbox-camara" onchange="toggleVisibilidadCamara(3)" checked>
-                            <div class="border rounded-xl py-2.5 text-xs font-bold font-mono transition-all duration-150">CAM 3</div>
+                            <div class="border rounded-xl h-10 flex items-center justify-center text-xs font-bold tabular-nums transition-all duration-150">CAM 3</div>
                         </label>
                         <label class="cursor-pointer text-center">
                             <input type="checkbox" id="chkActiva4" class="hidden checkbox-camara" onchange="toggleVisibilidadCamara(4)" checked>
-                            <div class="border rounded-xl py-2.5 text-xs font-bold font-mono transition-all duration-150">CAM 4</div>
+                            <div class="border rounded-xl h-10 flex items-center justify-center text-xs font-bold tabular-nums transition-all duration-150">CAM 4</div>
                         </label>
                         <label class="cursor-pointer text-center">
                             <input type="checkbox" id="chkActiva5" class="hidden checkbox-camara" onchange="toggleVisibilidadCamara(5)" checked>
-                            <div class="border rounded-xl py-2.5 text-xs font-bold font-mono transition-all duration-150">CAM 5</div>
+                            <div class="border rounded-xl h-10 flex items-center justify-center text-xs font-bold tabular-nums transition-all duration-150">CAM 5</div>
                         </label>
                         <label class="cursor-pointer text-center">
                             <input type="checkbox" id="chkActiva6" class="hidden checkbox-camara" onchange="toggleVisibilidadCamara(6)" checked>
-                            <div class="border rounded-xl py-2.5 text-xs font-bold font-mono transition-all duration-150">CAM 6</div>
+                            <div class="border rounded-xl h-10 flex items-center justify-center text-xs font-bold tabular-nums transition-all duration-150">CAM 6</div>
                         </label>
                     </div>
                 </div>
 
-                <!-- PASO 3: Asignación y Presets -->
-                <div class="space-y-3.5">
-                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-2.5 pt-2">
-                        <div>
-                            <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center space-x-1.5">
-                                <span class="w-4 h-4 rounded-full bg-white/10 text-white flex items-center justify-center text-[10px] font-mono">3</span>
+                <!-- Asignación y Presets (8pt: space-y-4, gap-2 / gap-4) -->
+                <div class="space-y-4">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
+                        <div class="space-y-1">
+                            <h3 class="type-overline text-zinc-300 flex items-center gap-2">
+                                <span class="w-5 h-5 rounded-full bg-white/10 text-white flex items-center justify-center text-[10px] tabular-nums">3</span>
                                 <span>Asignación y Parámetros (Presets)</span>
                             </h3>
-                            <p class="text-[11px] text-zinc-400 mt-0.5"><span class="text-rose-400 font-bold">*</span> F y Kelvin deben estar llenos en todas las cámaras activas</p>
+                            <p class="type-meta text-zinc-400 opacity-80"><span class="text-rose-400 font-bold">*</span> F y Kelvin requeridos en cada cámara activa</p>
                         </div>
-                        <div class="flex flex-wrap items-center gap-1.5 w-full lg:w-auto">
+                        <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto">
                             <button type="button" onclick="sugerirRotacion()"
-                                class="flex-1 sm:flex-initial bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 text-emerald-300 hover:text-white px-3 py-2 rounded-xl text-[11px] font-semibold transition border border-emerald-500/20 flex items-center justify-center">
-                                <i class="fas fa-wand-magic-sparkles mr-1.5 text-emerald-400"></i> Sugerir Rotación
+                                class="flex-1 sm:flex-initial h-10 bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-95 text-emerald-300 hover:text-white px-4 rounded-xl text-xs font-semibold transition border border-emerald-500/30 flex items-center justify-center gap-2">
+                                <i class="fas fa-wand-magic-sparkles text-emerald-400 text-xs"></i>
+                                <span>Sugerir Rotación</span>
                             </button>
                             <button type="button" onclick="copiarSoloPresetsAnterior()"
-                                class="flex-1 sm:flex-initial bg-indigo-500/10 hover:bg-indigo-500/20 active:scale-95 text-indigo-300 hover:text-white px-3 py-2 rounded-xl text-[11px] font-semibold transition border border-indigo-500/20 flex items-center justify-center"
+                                class="flex-1 sm:flex-initial h-10 bg-indigo-500/15 hover:bg-indigo-500/25 active:scale-95 text-indigo-300 hover:text-white px-4 rounded-xl text-xs font-semibold transition border border-indigo-500/30 flex items-center justify-center gap-2"
                                 title="Copia solo ISO, F y Kelvin del último servicio sin cambiar a los camarógrafos de hoy">
-                                <i class="fas fa-sliders mr-1.5 text-indigo-400"></i> Traer Presets (F/ISO/K)
+                                <i class="fas fa-sliders text-indigo-400 text-xs"></i>
+                                <span>Traer Presets</span>
                             </button>
                             <button type="button" onclick="aplicarPresetsCam1ATodas()"
-                                class="flex-1 sm:flex-initial bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 text-zinc-300 hover:text-white px-3 py-2 rounded-xl text-[11px] font-semibold transition border border-white/[0.08] flex items-center justify-center"
+                                class="flex-1 sm:flex-initial h-10 bg-white/[0.04] hover:bg-white/[0.1] active:scale-95 text-zinc-300 hover:text-white px-4 rounded-xl text-xs font-semibold transition border border-white/[0.08] flex items-center justify-center gap-2"
                                 title="Copia el ISO, F y Kelvin de CAM 1 a todas las demás cámaras activas">
-                                <i class="fas fa-clone mr-1.5 text-zinc-400"></i> CAM 1 → Todas
+                                <i class="fas fa-clone text-zinc-400 text-xs"></i>
+                                <span>CAM 1 → Todas</span>
                             </button>
                         </div>
                     </div>
@@ -962,19 +1244,19 @@
                         <option value="12800">
                     </datalist>
 
-                    <!-- Grid generado dinámicamente -->
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" id="contenedorCamarasForm"></div>
+                    <!-- Grid generado dinámicamente (8pt: gap-4 = 16px) -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="contenedorCamarasForm"></div>
                 </div>
 
-                <!-- Navegación inferior Paso 2 -->
-                <div class="wizard-nav-bar pt-1 flex items-center justify-between gap-2.5">
+                <!-- Navegación inferior Paso 2 (h-12 = 48px) -->
+                <div class="wizard-nav-bar pt-2 flex items-center justify-between gap-4">
                     <button type="button" onclick="irAPasoPlanear(1)"
-                        class="bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-zinc-200 font-semibold px-4 py-3 rounded-xl border border-white/[0.08] transition text-xs sm:text-sm flex items-center gap-1.5">
+                        class="h-12 bg-white/[0.05] hover:bg-white/[0.1] active:scale-95 text-zinc-200 font-semibold px-4 rounded-xl border border-white/[0.08] transition text-sm flex items-center gap-2">
                         <i class="fas fa-arrow-left text-xs"></i>
                         <span>Atrás</span>
                     </button>
                     <button type="button" onclick="irAPasoPlanear(3)"
-                        class="flex-1 sm:flex-initial bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold px-6 py-3 rounded-xl shadow-lg shadow-brand-500/20 transition text-xs sm:text-sm flex items-center justify-center gap-2 keep-white">
+                        class="flex-1 sm:flex-initial h-12 bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold px-6 rounded-xl shadow-lg shadow-brand-500/20 transition text-sm flex items-center justify-center gap-2 keep-white">
                         <span>Siguiente: Revisar y Guardar</span>
                         <i class="fas fa-arrow-right text-xs"></i>
                     </button>
@@ -982,33 +1264,33 @@
                 </div><!-- /wizardPaso2 -->
 
                 <!-- ==================== WIZARD PASO 3: REVISAR Y GUARDAR ==================== -->
-                <div id="wizardPaso3" class="hidden space-y-5 animate-fade-in">
+                <div id="wizardPaso3" class="hidden space-y-6 animate-fade-in">
 
                 <!-- Vista previa limpia del servicio antes de guardar -->
-                <div id="resumenPrevioWizard" class="bg-black/25 border border-white/[0.08] rounded-2xl p-4 space-y-3 text-xs"></div>
+                <div id="resumenPrevioWizard" class="glass-well p-4 space-y-4 text-xs"></div>
 
                 <!-- Comentarios / Observaciones del Servicio -->
-                <div class="bg-black/30 p-4 sm:p-5 rounded-2xl border border-white/[0.06] space-y-2">
-                    <label for="regComentarios" class="block text-xs font-bold text-indigo-400 uppercase tracking-wider flex items-center space-x-1.5">
-                        <i class="fas fa-comment-dots text-indigo-400 text-xs"></i>
-                        <span>Comentarios / Observaciones del Servicio (Opcional)</span>
+                <div class="glass-well p-4 space-y-2">
+                    <label for="regComentarios" class="block type-overline text-indigo-300 flex items-center gap-2">
+                        <i class="fas fa-comment-dots text-indigo-400"></i>
+                        <span>Comentarios / Observaciones (Opcional)</span>
                     </label>
-                    <textarea id="regComentarios" rows="3" placeholder="Escribe aquí observaciones, novedades de cámaras, situaciones del servicio o notas especiales..."
-                        class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-3 text-xs sm:text-sm text-white outline-none transition resize-none"></textarea>
+                    <textarea id="regComentarios" rows="3" placeholder="Escribe aquí observaciones, novedades de cámaras o notas especiales..."
+                        class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-4 text-sm text-white outline-none transition resize-none"></textarea>
                 </div>
 
                 <!-- Resumen inteligente antes de Guardar -->
-                <div id="checklistPreGuardar" class="rounded-xl p-3 border border-white/[0.06] bg-black/25 text-xs space-y-1.5"></div>
+                <div id="checklistPreGuardar" class="rounded-xl p-4 border border-white/[0.08] bg-black/25 text-xs space-y-2"></div>
 
-                <!-- Botón Principal Guardar + Volver -->
-                <div class="pt-1 flex items-center gap-2.5">
+                <!-- Botón Principal Guardar + Volver (h-12 = 48px) -->
+                <div class="pt-2 flex items-center gap-4">
                     <button type="button" onclick="irAPasoPlanear(2)"
-                        class="wizard-nav-bar bg-white/[0.06] hover:bg-white/[0.12] active:scale-95 text-zinc-200 font-semibold px-4 py-3.5 rounded-xl border border-white/[0.08] transition text-xs sm:text-sm flex items-center gap-1.5 flex-shrink-0">
+                        class="wizard-nav-bar h-12 bg-white/[0.05] hover:bg-white/[0.1] active:scale-95 text-zinc-200 font-semibold px-4 rounded-xl border border-white/[0.08] transition text-sm flex items-center gap-2 flex-shrink-0">
                         <i class="fas fa-arrow-left text-xs"></i>
                         <span>Cámaras</span>
                     </button>
                     <button onclick="guardarServicio()" id="btnGuardar"
-                        class="flex-1 bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold py-3.5 rounded-xl shadow-lg shadow-brand-500/20 transition-all text-sm tracking-wide flex items-center justify-center space-x-2 keep-white">
+                        class="flex-1 h-12 bg-brand-600 hover:bg-brand-500 active:scale-[0.99] text-white font-semibold rounded-xl shadow-lg shadow-brand-500/25 transition-all text-sm tracking-wide flex items-center justify-center gap-2 keep-white">
                         <i class="fas fa-check"></i>
                         <span>Guardar Servicio</span>
                     </button>
@@ -1017,136 +1299,144 @@
             </div>
         </section>
 
-        <!-- ========================= SECCIÓN: ESTADÍSTICAS ========================= -->
-        <section id="sec-estadisticas" class="hidden space-y-4 animate-fade-in">
-            <div class="surface-card p-4 sm:p-6 space-y-5">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-4 border-b border-white/[0.06]">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-bold text-white tracking-tight flex items-center">
-                            <i class="fas fa-chart-simple text-indigo-400 mr-2 text-sm"></i> Estadísticas de Uso de Cámaras
+        <!-- ========================= SECCIÓN: ESTADÍSTICAS (8PT + TABULAR NUMS) ========================= -->
+        <section id="sec-estadisticas" class="hidden space-y-6 animate-fade-in">
+            <div class="surface-card p-4 sm:p-6 space-y-6">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-white/[0.06]">
+                    <div class="space-y-1">
+                        <h2 class="type-section text-white flex items-center gap-2">
+                            <i class="fas fa-chart-simple text-indigo-400 text-sm"></i>
+                            <span>Estadísticas de Uso de Cámaras</span>
                         </h2>
-                        <p class="text-xs text-zinc-400 mt-0.5">Toca cualquier nombre para inspeccionar su historial de posiciones.</p>
+                        <p class="type-meta text-zinc-400 opacity-80">Toca cualquier nombre para inspeccionar su historial de posiciones.</p>
                     </div>
 
                     <div class="relative w-full sm:w-64">
-                        <span class="absolute left-3 top-2.5 text-zinc-400 text-xs"><i class="fas fa-magnifying-glass"></i></span>
+                        <span class="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"><i class="fas fa-magnifying-glass"></i></span>
                         <input type="text" id="buscarStats" placeholder="Filtrar por camarógrafo..."
                             oninput="renderizarEstadisticas()"
-                            class="w-full pl-8 pr-3 py-2 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl text-xs text-white outline-none transition">
+                            class="w-full h-10 pl-10 pr-4 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl text-sm text-white outline-none transition">
                     </div>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-white/[0.06]">
-                    <table class="w-full text-left border-collapse text-xs">
+                <div class="overflow-x-auto rounded-xl border border-white/[0.06] bg-black/20">
+                    <table class="w-full text-left border-collapse text-xs tabular-nums">
                         <thead>
-                            <tr class="bg-white/[0.02] text-zinc-400 border-b border-white/[0.06] font-mono text-[11px] uppercase tracking-wider">
-                                <th class="p-3">Camarógrafo</th>
-                                <th class="p-3 text-center">C1</th>
-                                <th class="p-3 text-center">C2</th>
-                                <th class="p-3 text-center">C3</th>
-                                <th class="p-3 text-center">C4</th>
-                                <th class="p-3 text-center">C5</th>
-                                <th class="p-3 text-center">C6</th>
-                                <th class="p-3 text-center font-bold text-indigo-400">Total</th>
+                            <tr class="bg-white/[0.03] text-zinc-400 border-b border-white/[0.08] type-overline">
+                                <th class="p-4">Camarógrafo</th>
+                                <th class="p-4 text-center">C1</th>
+                                <th class="p-4 text-center">C2</th>
+                                <th class="p-4 text-center">C3</th>
+                                <th class="p-4 text-center">C4</th>
+                                <th class="p-4 text-center">C5</th>
+                                <th class="p-4 text-center">C6</th>
+                                <th class="p-4 text-center font-bold text-indigo-400">Total</th>
                             </tr>
                         </thead>
-                        <tbody id="tablaEstadisticasCuerpo" class="divide-y divide-white/[0.04]"></tbody>
+                        <tbody id="tablaEstadisticasCuerpo" class="divide-y divide-white/[0.05]"></tbody>
                     </table>
                 </div>
             </div>
         </section>
 
-        <!-- ========================= SECCIÓN: EQUIPO (SOLO ADMIN) ========================= -->
-        <section id="sec-equipo" class="hidden space-y-4 animate-fade-in">
+        <!-- ========================= SECCIÓN: EQUIPO (SOLO ADMIN · 8PT) ========================= -->
+        <section id="sec-equipo" class="hidden space-y-6 animate-fade-in">
             <!-- Formulario Agregar Miembro -->
-            <div class="surface-card p-4 sm:p-5 space-y-4">
-                <div>
-                    <h2 class="text-sm sm:text-base font-bold text-white tracking-tight flex items-center">
-                        <i class="fas fa-user-plus text-indigo-400 mr-2 text-xs"></i> Añadir Miembro al Equipo
+            <div class="surface-card p-4 sm:p-6 space-y-4">
+                <div class="space-y-1">
+                    <h2 class="type-section text-white flex items-center gap-2">
+                        <i class="fas fa-user-plus text-indigo-400 text-sm"></i>
+                        <span>Añadir Miembro al Equipo</span>
                     </h2>
-                    <p class="text-xs text-zinc-400 mt-0.5">Registra a nuevos colaboradores en el departamento de media.</p>
+                    <p class="type-meta text-zinc-400 opacity-80">Registra nuevos colaboradores en el departamento de Media.</p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
                     <div class="sm:col-span-5">
                         <input type="text" id="nuevoMiembroNombre" placeholder="Nombre"
-                            class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-2.5 text-sm text-white outline-none transition">
+                            class="w-full h-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-4 text-sm text-white outline-none transition">
                     </div>
                     <div class="sm:col-span-5">
                         <input type="text" id="nuevoMiembroApellidos" placeholder="Apellidos"
-                            class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-2.5 text-sm text-white outline-none transition">
+                            class="w-full h-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-4 text-sm text-white outline-none transition">
                     </div>
                     <div class="sm:col-span-2">
                         <button onclick="agregarMiembro()"
-                            class="w-full h-full min-h-[42px] bg-brand-600 hover:bg-brand-500 active:scale-95 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center shadow-sm">
-                            <i class="fas fa-plus mr-1.5"></i> Agregar
+                            class="w-full h-10 bg-brand-600 hover:bg-brand-500 active:scale-95 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center gap-1 shadow-sm keep-white">
+                            <i class="fas fa-plus"></i>
+                            <span>Agregar</span>
                         </button>
                     </div>
                 </div>
             </div>
 
             <!-- Directorio General -->
-            <div class="surface-card p-4 sm:p-5 space-y-3.5">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2.5 pb-3 border-b border-white/[0.06]">
-                    <div>
-                        <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center">
-                            <i class="fas fa-address-book text-indigo-400 mr-2"></i> Directorio General (<span id="contadorMiembros">0</span>)
+            <div class="surface-card p-4 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-white/[0.06]">
+                    <div class="space-y-1">
+                        <h3 class="type-overline text-zinc-300 flex items-center gap-2">
+                            <i class="fas fa-address-book text-indigo-400"></i>
+                            <span>Directorio General (<span id="contadorMiembros" class="tabular-nums">0</span>)</span>
                         </h3>
-                        <span class="text-[11px] text-zinc-500">Haz clic en los tags para activar roles</span>
+                        <span class="type-meta text-zinc-500 opacity-80">Toca las etiquetas para activar o desactivar roles</span>
                     </div>
                     <div class="flex items-center flex-wrap gap-2">
                         <button type="button" onclick="recargarMiembrosDesdeFirestore()" title="Actualizar lista de miembros desde la base de datos"
-                            class="bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-300 border border-indigo-500/20 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center shadow-sm">
-                            <i class="fas fa-rotate mr-1 text-[10px]"></i> Recargar
+                            class="h-8 px-3 bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 border border-white/[0.08] rounded-lg text-xs font-medium transition flex items-center gap-1">
+                            <i class="fas fa-rotate text-[11px]"></i>
+                            <span>Recargar</span>
                         </button>
                         <button type="button" id="btnDepurarDirectorio" onclick="depurarMiembrosDuplicados()" title="Eliminar registros duplicados y personas que no pertenecen a Pas Media"
-                            class="bg-rose-500/15 hover:bg-rose-500/30 text-rose-300 border border-rose-500/20 px-2.5 py-1.5 rounded-xl text-xs font-semibold transition flex items-center shadow-sm">
-                            <i class="fas fa-broom mr-1 text-[10px]"></i> Depurar Duplicados
+                            class="h-8 px-3 bg-white/[0.04] hover:bg-rose-500/15 text-zinc-400 hover:text-rose-300 border border-white/[0.08] hover:border-rose-500/30 rounded-lg text-xs font-medium transition flex items-center gap-1">
+                            <i class="fas fa-broom text-[11px]"></i>
+                            <span>Depurar</span>
                         </button>
                         <button onclick="abrirModalPlanningCenter()" 
-                            class="bg-[#1e1b4b] hover:bg-[#312e81] text-indigo-200 border border-indigo-500/30 px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center shadow-sm">
-                            <i class="fas fa-cloud-arrow-down mr-1.5 text-indigo-400"></i> Sincronizar Planning Center
+                            class="h-8 px-3 bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-200 border border-indigo-500/30 rounded-lg text-xs font-semibold transition flex items-center gap-1">
+                            <i class="fas fa-cloud-arrow-down text-[11px] text-indigo-400"></i>
+                            <span>Services</span>
                         </button>
                     </div>
                 </div>
                 <div class="relative">
-                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"><i class="fas fa-magnifying-glass"></i></span>
+                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-zinc-400 text-xs"><i class="fas fa-magnifying-glass"></i></span>
                     <input type="text" id="buscarMiembroEquipo" oninput="renderizarDirectorioMiembros()"
                         placeholder="Buscar miembro por nombre o rol (ej: director, capacitación)..."
-                        class="w-full pl-8 pr-3 py-2 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl text-xs text-white placeholder-zinc-500 outline-none transition">
+                        class="w-full h-10 pl-10 pr-4 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl text-sm text-white placeholder-zinc-500 outline-none transition">
                 </div>
-                <div id="listaDirectorioGeneral" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+                <div id="listaDirectorioGeneral" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
             </div>
         </section>
 
-        <!-- ========================= SECCIÓN: AUDITORÍA (ADMIN Y DIRECTORES) ========================= -->
-        <section id="sec-auditoria" class="hidden space-y-4 animate-fade-in">
+        <!-- ========================= SECCIÓN: AUDITORÍA (8PT + TABULAR NUMS) ========================= -->
+        <section id="sec-auditoria" class="hidden space-y-6 animate-fade-in">
             <div class="surface-card p-4 sm:p-6 space-y-4">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 pb-3 border-b border-white/[0.06]">
-                    <div>
-                        <h2 class="text-sm sm:text-base font-bold text-white tracking-tight flex items-center">
-                            <i class="fas fa-clock-rotate-left text-indigo-400 mr-2 text-xs"></i> Registro de Auditoría y Actividad
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-4 border-b border-white/[0.06]">
+                    <div class="space-y-1">
+                        <h2 class="type-section text-white flex items-center gap-2">
+                            <i class="fas fa-clock-rotate-left text-indigo-400 text-sm"></i>
+                            <span>Registro de Auditoría y Actividad</span>
                         </h2>
-                        <p class="text-xs text-zinc-400 mt-0.5">Historial transparente de qué persona realizó cada registro, edición de servicio o cambio en el sistema.</p>
+                        <p class="type-meta text-zinc-400 opacity-80">Historial transparente de registros, ediciones y cambios en el sistema.</p>
                     </div>
-                    <button onclick="cargarAuditoria()" class="text-xs bg-white/[0.04] hover:bg-white/[0.08] text-zinc-300 px-3 py-1.5 rounded-lg border border-white/[0.06] flex items-center space-x-1.5 transition">
-                        <i class="fas fa-rotate-right text-[11px]"></i>
+                    <button onclick="cargarAuditoria()" class="h-10 px-4 text-xs font-semibold bg-white/[0.04] hover:bg-white/[0.08] text-zinc-200 rounded-xl border border-white/[0.08] flex items-center gap-2 transition">
+                        <i class="fas fa-rotate-right text-xs"></i>
                         <span>Actualizar Logs</span>
                     </button>
                 </div>
 
-                <div class="overflow-x-auto rounded-xl border border-white/[0.06]">
-                    <table class="w-full text-left border-collapse text-xs">
+                <div class="overflow-x-auto rounded-xl border border-white/[0.06] bg-black/20">
+                    <table class="w-full text-left border-collapse text-xs tabular-nums">
                         <thead>
-                            <tr class="bg-white/[0.02] text-zinc-400 border-b border-white/[0.06] font-mono text-[11px] uppercase tracking-wider">
-                                <th class="p-3">Fecha y Hora</th>
-                                <th class="p-3">Usuario</th>
-                                <th class="p-3">Rol</th>
-                                <th class="p-3">Acción</th>
-                                <th class="p-3">Detalle</th>
+                            <tr class="bg-white/[0.03] text-zinc-400 border-b border-white/[0.08] type-overline">
+                                <th class="p-4">Fecha y Hora</th>
+                                <th class="p-4">Usuario</th>
+                                <th class="p-4">Rol</th>
+                                <th class="p-4">Acción</th>
+                                <th class="p-4">Detalle</th>
                             </tr>
                         </thead>
-                        <tbody id="tablaAuditoriaCuerpo" class="divide-y divide-white/[0.04] font-mono">
+                        <tbody id="tablaAuditoriaCuerpo" class="divide-y divide-white/[0.05]">
                             <tr>
                                 <td colspan="5" class="p-6 text-center text-zinc-500">Cargando registros de auditoría...</td>
                             </tr>
@@ -1155,77 +1445,82 @@
                 </div>
             </div>
         </section>
-        <!-- ========================= SECCIÓN: USUARIOS & ACCESO (SOLO ADMIN) ========================= -->
-        <section id="sec-usuarios" class="hidden space-y-4 animate-fade-in">
+
+        <!-- ========================= SECCIÓN: USUARIOS & ACCESO (SOLO ADMIN · 8PT) ========================= -->
+        <section id="sec-usuarios" class="hidden space-y-6 animate-fade-in">
             <!-- Formulario Crear/Editar Usuario -->
-            <div class="surface-card p-4 sm:p-5 space-y-4">
-                <div>
-                    <h2 class="text-sm sm:text-base font-bold text-white tracking-tight flex items-center">
-                        <i class="fas fa-user-shield text-indigo-400 mr-2 text-xs"></i> Asignar PIN a Miembros del Equipo
+            <div class="surface-card p-4 sm:p-6 space-y-4">
+                <div class="space-y-1">
+                    <h2 class="type-section text-white flex items-center gap-2">
+                        <i class="fas fa-user-shield text-indigo-400 text-sm"></i>
+                        <span>Asignar PIN a Miembros del Equipo</span>
                     </h2>
-                    <p class="text-xs text-zinc-400 mt-0.5">Selecciona un Director o Camarógrafo registrado en el Equipo y asígnale su PIN personal de acceso.</p>
+                    <p class="type-meta text-zinc-400 opacity-80">Selecciona un Director o Camarógrafo del equipo y asígnale su PIN personal.</p>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                    <div class="sm:col-span-5">
-                        <label class="block text-[10px] font-mono text-zinc-400 uppercase tracking-wider mb-1">Miembro del Equipo</label>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-4">
+                    <div class="sm:col-span-5 space-y-2">
+                        <label class="block type-overline text-zinc-400">Miembro del Equipo</label>
                         <select id="selectDirectorParaUsuario"
-                            class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-2.5 text-xs text-white outline-none transition">
+                            class="w-full h-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-4 text-sm text-white outline-none transition">
                             <option value="">-- Seleccionar Miembro --</option>
                         </select>
                     </div>
-                    <div class="sm:col-span-3">
-                        <label class="block text-[10px] font-mono text-zinc-400 uppercase tracking-wider mb-1">PIN Provisional (Mín. 6 dígitos)</label>
-                        <input type="password" id="nuevoUsuarioPin" placeholder="Mín. 6 dígitos" maxlength="30"
-                            class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-2.5 text-sm text-white font-mono text-center outline-none transition tracking-widest">
+                    <div class="sm:col-span-3 space-y-2">
+                        <label class="block type-overline text-zinc-400">PIN Provisional (Mín. 6)</label>
+                        <input type="password" id="nuevoUsuarioPin" placeholder="••••••" maxlength="30"
+                            class="w-full h-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-4 text-sm text-white text-center outline-none transition tracking-widest tabular-nums">
                     </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-[10px] font-mono text-zinc-400 uppercase tracking-wider mb-1">Rol en Sistema</label>
+                    <div class="sm:col-span-2 space-y-2">
+                        <label class="block type-overline text-zinc-400">Rol</label>
                         <select id="nuevoUsuarioRol"
-                            class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl p-2.5 text-xs text-white outline-none transition">
-                            <option value="director">Director 🎬</option>
-                            <option value="admin">Administrador 👑</option>
+                            class="w-full h-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500/30 rounded-xl px-3 text-sm text-white outline-none transition">
+                            <option value="director">Director</option>
+                            <option value="admin">Administrador</option>
                         </select>
                     </div>
                     <div class="sm:col-span-2 flex items-end">
                         <button onclick="guardarNuevoUsuario()" id="btnGuardarNuevoUsuario"
-                            class="w-full min-h-[42px] bg-brand-600 hover:bg-brand-500 active:scale-95 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center shadow-sm">
-                            <i class="fas fa-key mr-1.5"></i> Asignar PIN
+                            class="w-full h-10 bg-brand-600 hover:bg-brand-500 active:scale-95 text-white font-semibold rounded-xl text-xs transition flex items-center justify-center gap-2 shadow-sm keep-white">
+                            <i class="fas fa-key"></i>
+                            <span>Asignar PIN</span>
                         </button>
                     </div>
                 </div>
-                <div class="flex items-center space-x-2 pt-1">
-                    <label class="flex items-center space-x-2 cursor-pointer text-xs text-zinc-300">
+                <div class="flex items-center gap-2 pt-2">
+                    <label class="flex items-center gap-2 cursor-pointer type-meta text-zinc-300">
                         <input type="checkbox" id="nuevoUsuarioTemporal" checked class="w-4 h-4 rounded text-indigo-600 bg-[#161822] border-white/[0.2] focus:ring-indigo-500">
-                        <span><strong class="text-amber-400"><i class="fas fa-shield-halved mr-1"></i>Clave de 1 solo uso:</strong> Se obligará al usuario a crear su propio PIN personal al ingresar por primera vez (tú no sabrás su clave).</span>
+                        <span><strong class="text-amber-400"><i class="fas fa-shield-halved mr-1"></i>Clave de 1 solo uso:</strong> Obliga al usuario a crear su propio PIN personal al entrar por primera vez.</span>
                     </label>
                 </div>
             </div>
 
             <!-- Lista de Usuarios Existentes -->
-            <div class="surface-card p-4 sm:p-5 space-y-3.5">
-                <div class="flex justify-between items-center pb-2 border-b border-white/[0.06]">
-                    <h3 class="text-xs font-bold text-zinc-300 uppercase tracking-wider flex items-center">
-                        <i class="fas fa-users-gear text-indigo-400 mr-2"></i> Usuarios con Acceso al Sistema
+            <div class="surface-card p-4 sm:p-6 space-y-4">
+                <div class="flex justify-between items-center pb-4 border-b border-white/[0.06]">
+                    <h3 class="type-overline text-zinc-300 flex items-center gap-2">
+                        <i class="fas fa-users-gear text-indigo-400"></i>
+                        <span>Usuarios con Acceso al Sistema</span>
                     </h3>
-                    <span class="text-[11px] text-zinc-500">Podrán ingresar desde el login con su PIN</span>
+                    <span class="type-meta text-zinc-500 opacity-80">Acceso mediante PIN</span>
                 </div>
-                <div id="listaUsuariosSistema" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                    <p class="text-xs text-zinc-500 col-span-full">Cargando usuarios...</p>
+                <div id="listaUsuariosSistema" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <p class="type-meta text-zinc-500 col-span-full">Cargando usuarios...</p>
                 </div>
             </div>
 
-            <!-- Configuración de Servicios Planning Center (Habilitar / Deshabilitar Tipos) -->
-            <div class="surface-card p-4 sm:p-5 space-y-4 border border-indigo-500/20">
-                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 pb-2 border-b border-white/[0.06]">
-                    <div>
-                        <h3 class="text-xs font-bold text-indigo-300 uppercase tracking-wider flex items-center">
-                            <i class="fas fa-sliders text-indigo-400 mr-2"></i> Configuración de Servicios Planning Center
+            <!-- Configuración de Servicios Planning Center -->
+            <div class="surface-card p-4 sm:p-6 space-y-4">
+                <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-1 pb-4 border-b border-white/[0.06]">
+                    <div class="space-y-1">
+                        <h3 class="type-overline text-indigo-300 flex items-center gap-2">
+                            <i class="fas fa-sliders text-indigo-400"></i>
+                            <span>Configuración de Servicios Planning Center</span>
                         </h3>
-                        <p class="text-xs text-zinc-400 mt-0.5">Elige cuáles tipos de servicios aparecen en el selector de planes (ej. ocultar KZN si por ahora no usa cámaras).</p>
+                        <p class="type-meta text-zinc-400 opacity-80">Elige qué tipos de servicio aparecen en el selector de planes.</p>
                     </div>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3" id="contenedorTogglesTiposServicios">
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-4" id="contenedorTogglesTiposServicios">
                     <!-- Toggles generados dinámicamente -->
                 </div>
             </div>
@@ -1233,52 +1528,52 @@
 
     </main>
 
-    <!-- ========================= BARRA DE NAVEGACIÓN INFERIOR (SOLO MÓVIL) ========================= -->
-    <nav id="igBottomNav" class="hidden sm:hidden fixed bottom-0 inset-x-0 bg-[#090a0f]/95 backdrop-blur-xl border-t border-white/[0.08] z-40 safe-bottom shadow-2xl transition-all duration-300">
+    <!-- ========================= BARRA DE NAVEGACIÓN INFERIOR GLASS (SOLO MÓVIL · 64px 8pt) ========================= -->
+    <nav id="igBottomNav" class="hidden sm:hidden glass-l2 fixed bottom-0 inset-x-0 border-t border-white/[0.1] z-40 safe-bottom transition-all duration-300">
         <div class="max-w-md mx-auto px-4 h-16 flex items-center justify-around">
             <!-- Inicio (Feed de Servicios) -->
-            <button id="igNav-dashboard" onclick="switchTab('dashboard')" class="flex flex-col items-center justify-center w-12 h-12 text-white transition active:scale-90" title="Feed de Servicios">
-                <i class="fas fa-house text-lg"></i>
-                <span class="text-[9px] font-medium tracking-tight mt-0.5">Inicio</span>
+            <button id="igNav-dashboard" onclick="switchTab('dashboard')" class="flex flex-col items-center justify-center w-12 h-12 text-white transition active:scale-90 gap-1" title="Feed de Servicios">
+                <i class="fas fa-house text-base"></i>
+                <span class="text-[10px] font-semibold leading-none">Inicio</span>
             </button>
 
             <!-- Métricas / Estadísticas -->
-            <button id="igNav-estadisticas" onclick="switchTab('estadisticas')" class="hidden flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90" title="Estadísticas">
-                <i class="far fa-chart-bar text-lg"></i>
-                <span class="text-[9px] font-medium tracking-tight mt-0.5">Métricas</span>
+            <button id="igNav-estadisticas" onclick="switchTab('estadisticas')" class="hidden flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90 gap-1" title="Estadísticas">
+                <i class="far fa-chart-bar text-base"></i>
+                <span class="text-[10px] font-semibold leading-none">Métricas</span>
             </button>
 
-            <!-- Botón Central Destacado (+) Planear -->
-            <button id="igNav-registro" onclick="switchTab('registro')" class="hidden relative -top-2 flex-col items-center justify-center transition active:scale-90 group" title="Planear Nuevo Servicio">
-                <div class="w-12 h-12 rounded-full p-[2px] ig-gradient-border shadow-lg shadow-rose-600/30 flex items-center justify-center">
+            <!-- Botón Central Destacado (+) Planear (48px = 6x8pt) -->
+            <button id="igNav-registro" onclick="switchTab('registro')" class="hidden relative -top-2 flex-col items-center justify-center transition active:scale-90 group gap-1" title="Planear Nuevo Servicio">
+                <div class="w-12 h-12 rounded-full p-[2px] ig-gradient-border shadow-lg flex items-center justify-center">
                     <div class="w-full h-full rounded-full bg-[#090a0f] flex items-center justify-center text-white group-hover:bg-gradient-to-tr group-hover:from-amber-500 group-hover:to-rose-600 transition">
                         <i class="fas fa-plus text-base font-black"></i>
                     </div>
                 </div>
-                <span class="text-[9px] font-semibold text-zinc-300 tracking-tight mt-0.5">Planear</span>
+                <span class="text-[10px] font-semibold text-zinc-300 leading-none">Planear</span>
             </button>
 
             <!-- Equipo (Directorio) -->
-            <button id="igNav-equipo" onclick="switchTab('equipo')" class="hidden flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90" title="Equipo y Voluntarios">
-                <i class="far fa-user text-lg"></i>
-                <span class="text-[9px] font-medium tracking-tight mt-0.5">Equipo</span>
+            <button id="igNav-equipo" onclick="switchTab('equipo')" class="hidden flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90 gap-1" title="Equipo y Voluntarios">
+                <i class="far fa-user text-base"></i>
+                <span class="text-[10px] font-semibold leading-none">Equipo</span>
             </button>
 
             <!-- Perfil / Actividad / PIN -->
-            <button id="igNav-perfil" onclick="abrirModalPerfilUsuario()" class="flex flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90" title="Mi Perfil">
+            <button id="igNav-perfil" onclick="abrirModalPerfilUsuario()" class="flex flex-col items-center justify-center w-12 h-12 text-zinc-400 hover:text-white transition active:scale-90 gap-1" title="Mi Perfil">
                 <div class="w-6 h-6 rounded-full p-[1.5px] ig-gradient-border flex items-center justify-center">
                     <div id="igNavUserAvatar" class="w-full h-full rounded-full bg-[#161822] flex items-center justify-center text-[10px] font-bold text-white">
                         U
                     </div>
                 </div>
-                <span class="text-[9px] font-medium tracking-tight mt-0.5">Perfil</span>
+                <span class="text-[10px] font-semibold leading-none">Perfil</span>
             </button>
         </div>
     </nav>
 
-    <!-- FOOTER MINIMALISTA -->
-    <footer class="border-t border-white/[0.05] py-4 text-center text-xs text-zinc-500 font-mono">
-        Gestión de Cámaras &copy; Media Team
+    <!-- FOOTER MINIMALISTA (8pt: py-4 = 16px) -->
+    <footer class="border-t border-white/[0.06] py-4 text-center type-meta text-zinc-500 opacity-75">
+        Gestión de Cámaras · PAS Media
     </footer>
 
     <!-- ========================= MODAL: HISTORIAL DE CAMARÓGRAFO ========================= -->
@@ -1740,11 +2035,11 @@
                 let btn = document.getElementById(`wizardBtn${num}`);
                 if (!btn) return;
                 if (num === wizardPasoActual) {
-                    btn.className = 'py-2.5 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-1.5 bg-brand-600 text-white border-brand-500 shadow-sm keep-white';
+                    btn.className = 'h-10 px-2 rounded-xl border text-xs font-bold transition flex items-center justify-center gap-2 bg-brand-600 text-white border-brand-500 shadow-sm keep-white';
                 } else if (num < wizardPasoActual) {
-                    btn.className = 'py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20';
+                    btn.className = 'h-10 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-2 bg-emerald-500/10 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/20';
                 } else {
-                    btn.className = 'py-2.5 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-1.5 bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white';
+                    btn.className = 'h-10 px-2 rounded-xl border text-xs font-semibold transition flex items-center justify-center gap-2 bg-white/[0.03] text-zinc-400 border-white/[0.08] hover:text-white';
                 }
             });
 
@@ -2893,76 +3188,81 @@
             let html = '';
             for (let i = 1; i <= 6; i++) {
                 html += `
-                <div id="bloqueCamara${i}" class="surface-card p-3.5 space-y-3 transition-all duration-200">
+                <div id="bloqueCamara${i}" class="glass-cam p-4 rounded-2xl space-y-4 transition-all duration-200">
                     <div class="flex justify-between items-center">
-                        <h4 class="font-mono text-xs font-bold text-indigo-400 uppercase flex items-center space-x-1.5">
-                            <i class="fas fa-video text-[10px]"></i> <span>Cámara ${i}</span>
+                        <h4 class="type-overline text-indigo-400 flex items-center gap-1 tabular-nums">
+                            <i class="fas fa-video text-[10px]"></i>
+                            <span>CAM ${i}</span>
                         </h4>
-                        <span class="text-[10px] text-zinc-500 font-mono">Activa</span>
+                        <span class="type-overline text-emerald-400/80 flex items-center gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                            <span>Activa</span>
+                        </span>
                     </div>
 
                     <div class="relative">
-                        <select id="regCam${i}_asig" onchange="sincronizarPanelCapacitadorCamara(${i})" class="w-full bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl p-2.5 text-xs text-white outline-none cursor-pointer transition">
+                        <select id="regCam${i}_asig" onchange="sincronizarPanelCapacitadorCamara(${i})" class="w-full h-10 bg-[#161822] border border-white/[0.08] focus:border-indigo-500 rounded-xl px-4 text-sm text-white outline-none cursor-pointer transition">
                             <option value="">-- Sin Asignar --</option>
                             <option value="[Cámara Fija]">📷 [Cámara Fija / Estática]</option>
                         </select>
                     </div>
 
                     <!-- Selector inline de Capacitador (visible automáticamente si el operador está en capacitación) -->
-                    <div id="camCapacitadorWrap${i}" class="hidden bg-amber-500/10 border border-amber-500/25 rounded-xl p-2 space-y-1">
+                    <div id="camCapacitadorWrap${i}" class="hidden bg-amber-500/10 border border-amber-500/25 rounded-xl p-2 space-y-2">
                         <div class="flex items-center justify-between">
-                            <span class="text-[10px] font-semibold text-amber-300 flex items-center">
-                                <i class="fas fa-graduation-cap mr-1"></i> En Capacitación · Capacitador:
+                            <span class="type-overline text-amber-300 flex items-center gap-1">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>Capacitación · Capacitador</span>
                             </span>
                         </div>
                         <select id="regCam${i}_cap" onchange="actualizarCapacitadorDesdeCamara(${i}, this.value)"
-                            class="w-full bg-[#111319] border border-amber-500/30 focus:border-amber-400 rounded-lg px-2 py-1.5 text-xs text-white outline-none">
+                            class="w-full h-10 bg-[#111319] border border-amber-500/30 focus:border-amber-400 rounded-lg px-3 text-xs text-white outline-none">
                             <option value="">-- Seleccionar capacitador --</option>
                         </select>
                     </div>
 
-                    <!-- Configuración de ISO para cada cámara -->
-                    <div class="bg-black/30 p-2.5 rounded-xl border border-white/[0.04] flex items-center justify-between gap-2">
-                        <label for="regCam${i}_iso" class="text-[10px] font-mono font-bold text-zinc-400 flex items-center whitespace-nowrap">
-                            <i class="fas fa-sliders text-indigo-400 mr-1.5 text-[10px]"></i>
-                            <span>ISO CÁMARA</span>
+                    <!-- Configuración de ISO para cada cámara (8pt: h-10) -->
+                    <div class="bg-black/25 px-4 py-2 rounded-xl border border-white/[0.06] flex items-center justify-between gap-2">
+                        <label for="regCam${i}_iso" class="type-overline text-zinc-400 flex items-center gap-1 whitespace-nowrap">
+                            <i class="fas fa-sliders text-indigo-400"></i>
+                            <span>ISO</span>
                         </label>
-                        <div class="relative w-36">
-                            <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_iso" list="listaIsosDisponibles" placeholder="Ej: 800, 1600..."
+                        <div class="relative w-32">
+                            <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_iso" list="listaIsosDisponibles" placeholder="800, 1600..."
                                 oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
-                                class="w-full bg-[#161822] border border-white/[0.08] rounded-lg p-1.5 text-xs font-mono text-white text-center outline-none focus:border-indigo-500 transition">
+                                class="w-full h-8 bg-[#161822] border border-white/[0.08] rounded-lg px-2 text-xs tabular-nums text-white text-center outline-none focus:border-indigo-500 transition">
                         </div>
                     </div>
                     
-                    <div class="grid grid-cols-2 gap-2 pt-1">
+                    <div class="grid grid-cols-2 gap-2">
                         <!-- PRESET A -->
-                        <div class="bg-black/30 p-2.5 rounded-xl border border-white/[0.04] space-y-1.5">
-                            <span class="block text-[10px] font-mono font-bold text-zinc-400">PRESET A <span class="text-rose-400 font-bold">*</span></span>
-                            <div class="flex space-x-1">
-                                <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_fa" placeholder="F (Apert.)*" 
+                        <div class="bg-black/25 p-2 rounded-xl border border-white/[0.06] space-y-2">
+                            <span class="block type-overline text-zinc-400">Preset A <span class="text-rose-400">*</span></span>
+                            <div class="flex gap-1">
+                                <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_fa" placeholder="F *" 
                                     oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
-                                    class="w-1/2 bg-[#161822] border border-white/[0.08] rounded-lg p-1.5 text-xs font-mono text-white text-center outline-none focus:border-indigo-500 transition">
-                                <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_ka" placeholder="K (Color)*" 
+                                    class="w-1/2 h-8 bg-[#161822] border border-white/[0.08] rounded-lg px-1 text-xs tabular-nums text-white text-center outline-none focus:border-indigo-500 transition">
+                                <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_ka" placeholder="K *" 
                                     oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
-                                    class="w-1/2 bg-[#161822] border border-white/[0.08] rounded-lg p-1.5 text-xs font-mono text-white text-center outline-none focus:border-indigo-500 transition">
+                                    class="w-1/2 h-8 bg-[#161822] border border-white/[0.08] rounded-lg px-1 text-xs tabular-nums text-white text-center outline-none focus:border-indigo-500 transition">
                             </div>
                         </div>
 
                         <!-- PRESET B -->
-                        <div class="bg-black/30 p-2.5 rounded-xl border border-white/[0.04] space-y-1.5">
-                            <div class="flex justify-between items-center">
-                                <span class="block text-[10px] font-mono font-bold text-zinc-400">PRESET B <span class="text-rose-400 font-bold">*</span></span>
-                                <button type="button" onclick="copiarPresetA(${i})" class="text-[9px] bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 hover:text-white px-1.5 py-0.5 rounded border border-indigo-500/20 transition" title="Copiar valores de Preset A">
-                                    <i class="fas fa-copy mr-0.5"></i> Copiar A
+                        <div class="bg-black/25 p-2 rounded-xl border border-white/[0.06] space-y-2">
+                            <div class="flex justify-between items-center gap-1">
+                                <span class="block type-overline text-zinc-400">Preset B <span class="text-rose-400">*</span></span>
+                                <button type="button" onclick="copiarPresetA(${i})" class="text-[10px] font-semibold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 hover:text-white px-2 py-0.5 rounded-md border border-indigo-500/25 transition" title="Copiar valores de Preset A">
+                                    = A
                                 </button>
                             </div>
-                            <div class="flex space-x-1">
-                                <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_fb" placeholder="F (Apert.)*" 
+                            <div class="flex gap-1">
+                                <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_fb" placeholder="F *" 
                                     oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
-                                    class="w-1/2 bg-[#161822] border border-white/[0.08] rounded-lg p-1.5 text-xs font-mono text-white text-center outline-none focus:border-indigo-500 transition">
-                                <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_kb" placeholder="K (Color)*" 
+                                    class="w-1/2 h-8 bg-[#161822] border border-white/[0.08] rounded-lg px-1 text-xs tabular-nums text-white text-center outline-none focus:border-indigo-500 transition">
+                                <input type="text" inputmode="decimal" pattern="[0-9.,]*" id="regCam${i}_kb" placeholder="K *" 
                                     oninput="this.value = this.value.replace(/[^0-9.,]/g, '')"
-                                    class="w-1/2 bg-[#161822] border border-white/[0.08] rounded-lg p-1.5 text-xs font-mono text-white text-center outline-none focus:border-indigo-500 transition">
+                                    class="w-1/2 h-8 bg-[#161822] border border-white/[0.08] rounded-lg px-1 text-xs tabular-nums text-white text-center outline-none focus:border-indigo-500 transition">
                             </div>
                         </div>
                     </div>
@@ -3348,11 +3648,11 @@
             let chipMios = document.getElementById('chipFiltroMios');
             if (chipTodos && chipMios) {
                 if (filtroFeedModo === 'todos') {
-                    chipTodos.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-indigo-500/20 text-indigo-200 border-indigo-500/40';
-                    chipMios.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-white/[0.03] text-zinc-400 hover:text-white border-white/[0.08]';
+                    chipTodos.className = 'h-10 px-4 rounded-xl text-xs font-semibold transition border bg-indigo-500/20 text-indigo-200 border-indigo-500/40';
+                    chipMios.className = 'h-10 px-4 rounded-xl text-xs font-semibold transition border bg-white/[0.03] text-zinc-400 hover:text-white border-white/[0.08] flex items-center gap-1';
                 } else {
-                    chipMios.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-indigo-500/20 text-indigo-200 border-indigo-500/40';
-                    chipTodos.className = 'px-3 py-1.5 rounded-xl text-[11px] font-semibold transition border bg-white/[0.03] text-zinc-400 hover:text-white border-white/[0.08]';
+                    chipMios.className = 'h-10 px-4 rounded-xl text-xs font-semibold transition border bg-indigo-500/20 text-indigo-200 border-indigo-500/40 flex items-center gap-1';
+                    chipTodos.className = 'h-10 px-4 rounded-xl text-xs font-semibold transition border bg-white/[0.03] text-zinc-400 hover:text-white border-white/[0.08]';
                 }
             }
             renderizarFeedServicios();
@@ -3385,41 +3685,46 @@
                 if (vigentes.length > 0) planProximo = encontrarPlanDelDia(vigentes);
             }
 
-            // Prioridad 1: Servicio publicado HOY
+            // Prioridad 1: Servicio publicado HOY (Hero Broadcast Rundown)
             if (servicioHoy) {
                 let miRolHoy = '';
+                let miCamNum = null;
                 let camsHtml = '';
                 for (let i = 1; i <= 6; i++) {
                     let c = servicioHoy[`cam${i}`];
                     if (!c || !c.asig) continue;
                     let esMio = userName && c.asig.toLowerCase() === userName;
-                    if (esMio) miRolHoy = `Cámara ${i}`;
-                    camsHtml += `<span class="px-2 py-1 rounded-lg text-[11px] font-medium border ${esMio ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40 font-bold' : 'bg-white/[0.04] text-zinc-200 border-white/[0.08]'}"><span class="font-mono text-[10px] ${esMio ? 'text-emerald-300' : 'text-indigo-400'} mr-1">C${i}</span>${c.asig}</span>`;
+                    if (esMio) { miRolHoy = `Cámara ${i}`; miCamNum = i; }
+                    camsHtml += `<button type="button" onclick="abrirTarjetaCamaraGrande('${servicioHoy.id}', ${i})" class="h-8 px-3 rounded-lg text-xs font-medium border flex items-center gap-1 transition active:scale-95 ${esMio ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/45 font-bold' : 'bg-white/[0.05] text-zinc-200 border-white/[0.08] hover:border-indigo-400/40'}"><span class="type-overline tabular-nums ${esMio ? 'text-emerald-300' : 'text-indigo-400'}">C${i}</span><span>${c.asig}</span></button>`;
                 }
                 let dir = (servicioHoy.realizador && servicioHoy.realizador !== 'Sin Director') ? servicioHoy.realizador : (servicioHoy.director || '');
                 if (!miRolHoy && userName && dir.toLowerCase() === userName) miRolHoy = 'Realizador / Director';
                 if (!miRolHoy && userName && (servicioHoy.switcher || '').toLowerCase() === userName) miRolHoy = 'Switcher';
 
-                box.className = 'surface-card bg-gradient-to-br from-indigo-950/60 via-[#131624] to-emerald-950/30 border border-indigo-500/30 rounded-2xl p-4 space-y-3 shadow-lg';
+                box.className = 'hero-broadcast-card p-4 sm:p-6 space-y-4';
                 box.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center space-x-2">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-300">Servicio de Hoy · ${formatearFechaLimpia(servicioHoy.fecha)}</span>
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                <span class="type-overline text-emerald-300">En Producción · Hoy</span>
+                            </div>
+                            <h3 class="type-section text-white capitalize tabular-nums">${formatearFechaLimpia(servicioHoy.fecha)}</h3>
                         </div>
-                        <button type="button" onclick="resaltarYScrollServicio('${servicioHoy.id}')" class="text-[11px] font-semibold text-indigo-300 hover:text-white bg-white/[0.06] hover:bg-white/[0.12] px-2.5 py-1 rounded-lg transition">
-                            Ver presets <i class="fas fa-arrow-down ml-1 text-[9px]"></i>
+                        <button type="button" onclick="resaltarYScrollServicio('${servicioHoy.id}')" class="h-10 px-4 rounded-xl text-xs font-semibold text-white bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.12] flex items-center gap-2 transition">
+                            <span>Ver presets</span>
+                            <i class="fas fa-arrow-down text-[10px]"></i>
                         </button>
                     </div>
-                    ${miRolHoy ? `<div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs text-emerald-200 font-semibold flex items-center gap-2"><i class="fas fa-video text-emerald-400"></i><span>Hoy te toca: <b class="text-white">${miRolHoy}</b></span></div>` : ''}
-                    <div class="flex flex-wrap gap-1.5">${camsHtml}</div>
-                    ${(dir || servicioHoy.switcher) ? `<div class="text-[11px] text-zinc-400 flex flex-wrap gap-x-4 gap-y-1 pt-0.5">${dir ? `<span><b class="text-indigo-300">Director:</b> ${dir}</span>` : ''}${servicioHoy.switcher ? `<span><b class="text-purple-300">Switcher:</b> ${servicioHoy.switcher}</span>` : ''}</div>` : ''}
+                    ${miRolHoy ? `<div ${miCamNum ? `onclick="abrirTarjetaCamaraGrande('${servicioHoy.id}', ${miCamNum})"` : ''} class="${miCamNum ? 'cursor-pointer active:scale-[0.99]' : ''} tally-active-cam rounded-xl px-4 py-3 flex items-center justify-between gap-2"><div class="flex items-center gap-2 text-sm text-emerald-200 font-semibold"><i class="fas fa-video text-emerald-400"></i><span>Tu rol hoy: <b class="text-white">${miRolHoy}</b></span></div>${miCamNum ? '<span class="type-overline text-emerald-300">Ver en grande →</span>' : ''}</div>` : ''}
+                    <div class="flex flex-wrap gap-2">${camsHtml}</div>
+                    ${(dir || servicioHoy.switcher) ? `<div class="type-meta text-zinc-400 opacity-85 flex flex-wrap gap-x-6 gap-y-1 pt-2 border-t border-white/[0.06]">${dir ? `<span>Director: <b class="text-zinc-200 font-semibold">${dir}</b></span>` : ''}${servicioHoy.switcher ? `<span>Switcher: <b class="text-zinc-200 font-semibold">${servicioHoy.switcher}</b></span>` : ''}</div>` : ''}
                 `;
                 box.classList.remove('hidden');
                 return;
             }
 
-            // Prioridad 2: Próximo plan en Planning Center (aún no publicado hoy)
+            // Prioridad 2: Próximo plan en Planning Center (Hero Rundown Próximo)
             if (planProximo) {
                 let cams = [];
                 let dirs = [];
@@ -3436,33 +3741,33 @@
 
                 let chipsEquipo = cams.map(c => {
                     let esMio = userName && (c.name || '').toLowerCase() === userName;
-                    return `<span class="px-2 py-1 rounded-lg text-[11px] border ${esMio ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40 font-bold' : 'bg-white/[0.04] text-zinc-200 border-white/[0.08]'}">${c.name}</span>`;
+                    return `<span class="h-8 px-3 rounded-lg text-xs inline-flex items-center border ${esMio ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/45 font-bold' : 'bg-white/[0.05] text-zinc-200 border-white/[0.08]'}">${c.name}</span>`;
                 }).join('');
 
                 let dirTxt = dirs.map(d => `${d.position ? d.position + ': ' : ''}${d.name}`).join(' · ');
                 let esHoy = esPlanDeHoy(planProximo, now);
                 let puedePlanear = (userRole === 'admin' || userRole === 'director');
 
-                box.className = 'surface-card bg-gradient-to-br from-indigo-950/50 via-[#131624] to-purple-950/30 border border-indigo-500/25 rounded-2xl p-4 space-y-2.5 shadow-lg';
+                box.className = 'hero-broadcast-card p-4 sm:p-6 space-y-4';
                 box.innerHTML = `
-                    <div class="flex flex-wrap items-center justify-between gap-2">
-                        <div class="flex items-center space-x-2">
-                            <span class="w-2 h-2 rounded-full ${esHoy ? 'bg-emerald-400' : 'bg-indigo-400'} animate-pulse"></span>
-                            <span class="text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-300">
-                                ${esHoy ? 'Servicio de Hoy (Services)' : 'Próximo Servicio (Services)'} · ${planProximo.serviceName} (${planProximo.dates})
-                            </span>
+                    <div class="flex flex-wrap items-start justify-between gap-4">
+                        <div class="space-y-1">
+                            <div class="flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full ${esHoy ? 'bg-emerald-400' : 'bg-indigo-400'} animate-pulse"></span>
+                                <span class="type-overline ${esHoy ? 'text-emerald-300' : 'text-indigo-300'}">${esHoy ? 'Servicio de Hoy · Services' : 'Próximo Servicio · Services'}</span>
+                            </div>
+                            <h3 class="type-section text-white tabular-nums">${planProximo.serviceName} · ${planProximo.dates}</h3>
                         </div>
-                        ${puedePlanear ? `<button type="button" onclick="switchTab('registro')" class="text-[11px] font-semibold text-white bg-brand-600 hover:bg-brand-500 px-3 py-1 rounded-lg transition shadow-sm"><i class="fas fa-calendar-plus mr-1 text-[10px]"></i> Planear</button>` : ''}
+                        ${puedePlanear ? `<button type="button" onclick="switchTab('registro')" class="h-10 px-4 rounded-xl text-xs font-semibold text-white bg-brand-600 hover:bg-brand-500 active:scale-95 transition shadow-md shadow-indigo-600/25 flex items-center gap-2 keep-white"><i class="fas fa-calendar-plus text-xs"></i><span>Planear Servicio</span></button>` : ''}
                     </div>
-                    ${miAsignacionPco ? `<div class="bg-emerald-500/15 border border-emerald-500/30 rounded-xl px-3 py-2 text-xs text-emerald-200 font-semibold flex items-center gap-2"><i class="fas fa-star text-emerald-400"></i><span>Estás asignado/a en este servicio: <b class="text-white">${miAsignacionPco}</b></span></div>` : ''}
-                    ${chipsEquipo ? `<div class="flex flex-wrap items-center gap-1.5"><span class="text-[10px] font-mono text-zinc-400 uppercase mr-1">Equipo (${cams.length}):</span>${chipsEquipo}</div>` : '<p class="text-[11px] text-zinc-400">Aún no hay camarógrafos asignados en este plan.</p>'}
-                    ${dirTxt ? `<div class="text-[11px] text-zinc-400"><i class="fas fa-video text-indigo-400 mr-1 text-[10px]"></i>${dirTxt}</div>` : ''}
+                    ${miAsignacionPco ? `<div class="tally-active-cam rounded-xl px-4 py-3 text-sm text-emerald-200 font-semibold flex items-center gap-2"><i class="fas fa-star text-emerald-400"></i><span>Estás asignado/a: <b class="text-white">${miAsignacionPco}</b></span></div>` : ''}
+                    ${chipsEquipo ? `<div class="space-y-2"><span class="type-overline text-zinc-400 block tabular-nums">Equipo Asignado (${cams.length})</span><div class="flex flex-wrap gap-2">${chipsEquipo}</div></div>` : '<p class="type-meta text-zinc-400">Aún no hay camarógrafos asignados en este plan.</p>'}
+                    ${dirTxt ? `<div class="type-meta text-zinc-400 opacity-85 pt-2 border-t border-white/[0.06] flex items-center gap-2"><i class="fas fa-video text-indigo-400 text-xs"></i><span>${dirTxt}</span></div>` : ''}
                 `;
                 box.classList.remove('hidden');
                 return;
             }
 
-            // Prioridad 3: Último servicio registrado si no hay plan PCO cargado
             if (ultimoServicio) {
                 box.classList.add('hidden');
                 return;
@@ -3595,50 +3900,52 @@
                             </div>
                         </div>
 
+                        <!-- SUB-BARRA DE PRODUCCIÓN (Metadatos calmos, sin ruido visual) -->
                         ${(directorAsignado || s.switcher || s.tipoServicio) ? `
-                        <div class="px-4 py-1.5 bg-black/25 border-b border-white/[0.04] flex items-center justify-between text-[11px] font-mono flex-wrap gap-2">
-                            <div class="flex items-center flex-wrap gap-x-3 gap-y-1 text-zinc-400">
-                                ${directorAsignado ? `<span><span class="text-indigo-400 font-semibold">🎬 Director / Realizador:</span> ${directorAsignado}</span>` : ''}
-                                ${s.switcher ? `<span><span class="text-purple-400 font-semibold">🎛️ Switcher:</span> ${s.switcher}</span>` : ''}
+                        <div class="px-4 py-2 bg-black/20 border-b border-white/[0.05] flex items-center justify-between type-meta flex-wrap gap-2">
+                            <div class="flex items-center flex-wrap gap-x-4 gap-y-1 text-zinc-400">
+                                ${directorAsignado ? `<span>Director: <b class="text-zinc-200 font-semibold">${directorAsignado}</b></span>` : ''}
+                                ${s.switcher ? `<span>Switcher: <b class="text-zinc-200 font-semibold">${s.switcher}</b></span>` : ''}
                             </div>
-                            ${s.tipoServicio ? `<span class="px-2 py-0.5 rounded-full bg-white/[0.06] text-zinc-300 text-[10px] border border-white/[0.06]">${s.tipoServicio}</span>` : ''}
+                            ${s.tipoServicio ? `<span class="type-overline px-2 py-1 rounded-md bg-white/[0.05] text-zinc-300">${s.tipoServicio}</span>` : ''}
                         </div>
                         ` : ''}
 
-                        <div class="p-3 sm:p-4 bg-black/30 border-b border-white/[0.05] relative select-none" ondblclick="triggerDoubleTapLike('${s.id}')" title="Doble toque para dar Me Gusta ❤️">
+                        <!-- CONSOLA DE CÁMARAS (Punto Focal de cada publicación · 8pt Grid + Glass) -->
+                        <div class="p-4 bg-black/25 border-b border-white/[0.05] relative select-none" ondblclick="triggerDoubleTapLike('${s.id}')" title="Doble toque para dar Me Gusta ❤️">
                             <div id="heartOverlay_${s.id}" class="hidden pointer-events-none absolute inset-0 flex items-center justify-center z-20">
                                 <i class="fas fa-heart text-rose-500 text-6xl drop-shadow-[0_0_25px_rgba(244,63,94,0.7)]"></i>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-4">
                                 ${[1, 2, 3, 4, 5, 6].map(i => {
                                     let cam = s[`cam${i}`];
                                     if (!cam || !cam.asig) return '';
                                     let esMiCam = userName && cam.asig.toLowerCase() === userName;
                                     let tieneCapInfo = Boolean(cam.esCapacitacion || cam.capacitador);
                                     let bloqueCapacitacion = tieneCapInfo ? `
-                                        <div class="flex flex-wrap items-center gap-1.5 pt-0.5">
-                                            ${cam.esCapacitacion ? '<span class="inline-flex items-center text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap"><i class="fas fa-bolt mr-1 text-[9px]"></i>Capacitación</span>' : ''}
+                                        <div class="flex flex-wrap items-center gap-1 pt-1">
+                                            ${cam.esCapacitacion ? '<span class="inline-flex items-center gap-1 text-[10px] bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full font-semibold whitespace-nowrap"><i class="fas fa-bolt text-[9px]"></i><span>Capacitación</span></span>' : ''}
                                             ${cam.capacitador
-                                                ? `<span class="inline-flex items-center text-[10px] text-zinc-200 bg-white/[0.05] border border-white/[0.08] px-2 py-0.5 rounded-full"><i class="fas fa-graduation-cap mr-1 text-amber-400 text-[9px]"></i><span class="text-zinc-400 mr-1">Cap:</span>${cam.capacitador}</span>`
-                                                : (cam.esCapacitacion ? '<span class="text-[10px] text-amber-300/70 italic">Sin capacitador asignado</span>' : '')
+                                                ? `<span class="inline-flex items-center gap-1 text-[10px] text-zinc-200 bg-white/[0.05] px-2 py-0.5 rounded-full"><i class="fas fa-graduation-cap text-amber-400 text-[9px]"></i><span class="text-zinc-400">Cap:</span><span>${cam.capacitador}</span></span>`
+                                                : (cam.esCapacitacion ? '<span class="text-[10px] text-amber-300/75 italic">Sin capacitador</span>' : '')
                                             }
                                         </div>
                                     ` : '';
                                     return `
                                     <div onclick="event.stopPropagation(); abrirTarjetaCamaraGrande('${s.id}', ${i})" title="Toca para ver esta cámara en letra grande"
-                                        class="cursor-pointer active:scale-[0.98] bg-[#161822]/90 p-3 rounded-xl border ${esMiCam ? 'border-emerald-500/45 ring-1 ring-emerald-500/20' : (cam.esCapacitacion ? 'border-amber-500/25' : 'border-white/[0.06]')} space-y-2 hover:border-indigo-500/40 transition-all shadow-sm">
-                                        <div class="flex justify-between items-center gap-2 border-b border-white/[0.04] pb-1.5">
-                                            <div class="flex items-center space-x-1.5 flex-shrink-0">
-                                                <span class="text-[10px] font-mono font-bold ${esMiCam ? 'text-emerald-400' : 'text-indigo-400'} uppercase tracking-wider">CAM ${i}</span>
-                                                ${cam.iso ? `<span class="text-[9px] font-mono bg-indigo-500/15 text-indigo-300 border border-indigo-500/25 px-1.5 py-0.5 rounded font-semibold">ISO ${cam.iso}</span>` : ''}
+                                        class="cursor-pointer active:scale-[0.98] glass-cam p-4 rounded-xl ${esMiCam ? 'tally-active-cam' : (cam.esCapacitacion ? 'border-amber-500/30' : '')} space-y-2 hover:border-indigo-400/40 transition-all">
+                                        <div class="flex justify-between items-center gap-2 pb-2 border-b border-white/[0.05]">
+                                            <div class="flex items-center gap-2 flex-shrink-0">
+                                                <span class="type-overline tabular-nums ${esMiCam ? 'text-emerald-400' : 'text-indigo-400'}">CAM ${i}</span>
+                                                ${cam.iso ? `<span class="text-[10px] tabular-nums bg-indigo-500/15 text-indigo-300 px-2 py-0.5 rounded-md font-semibold">ISO ${cam.iso}</span>` : ''}
                                             </div>
-                                            <span class="text-xs font-semibold text-white truncate min-w-0 text-right" title="${cam.asig}">${cam.asig}</span>
+                                            <span class="type-card-title text-white truncate min-w-0 text-right" title="${cam.asig}">${cam.asig}</span>
                                         </div>
                                         ${bloqueCapacitacion}
-                                        <div class="flex justify-between text-[10px] font-mono text-zinc-400 pt-0.5">
-                                            <div><span class="text-zinc-500">PreA:</span> ${cam.f_a || '-'} / ${cam.k_a ? cam.k_a + 'K' : '-'}</div>
-                                            <div><span class="text-zinc-500">PreB:</span> ${cam.f_b || '-'} / ${cam.k_b ? cam.k_b + 'K' : '-'}</div>
+                                        <div class="flex justify-between text-xs tabular-nums text-zinc-400 pt-1">
+                                            <div><span class="text-zinc-500 mr-1">PreA</span><span class="text-zinc-200 font-medium">${cam.f_a || '—'}</span> <span class="text-zinc-500">/</span> <span>${cam.k_a ? cam.k_a + 'K' : '—'}</span></div>
+                                            <div><span class="text-zinc-500 mr-1">PreB</span><span class="text-zinc-200 font-medium">${cam.f_b || '—'}</span> <span class="text-zinc-500">/</span> <span>${cam.k_b ? cam.k_b + 'K' : '—'}</span></div>
                                         </div>
                                     </div>
                                     `;
@@ -3646,21 +3953,21 @@
                             </div>
                         </div>
 
-                        <div class="p-3 sm:px-4 sm:pt-3 pb-1 flex items-center justify-between">
-                            <div class="flex items-center space-x-4">
+                        <div class="px-4 pt-4 pb-2 flex items-center justify-between">
+                            <div class="flex items-center gap-4">
                                 <button id="btnLike_${s.id}" onclick="toggleLikeServicio('${s.id}')" 
-                                    class="text-zinc-300 hover:text-rose-500 transition active:scale-125 focus:outline-none" 
+                                    class="h-8 w-8 flex items-center justify-center text-zinc-300 hover:text-rose-500 transition active:scale-125 focus:outline-none" 
                                     title="Me gusta">
                                     ${yaDioLike ? '<i class="fas fa-heart text-rose-500 text-xl ig-heart-active"></i>' : '<i class="far fa-heart text-zinc-300 hover:text-rose-500 text-xl transition"></i>'}
                                 </button>
                                 <button onclick="enfocarComentario('${s.id}')" 
-                                    class="text-zinc-300 hover:text-white transition active:scale-125 focus:outline-none" 
+                                    class="h-8 w-8 flex items-center justify-center text-zinc-300 hover:text-white transition active:scale-125 focus:outline-none" 
                                     title="Comentar">
                                     <i class="far fa-comment text-xl"></i>
                                 </button>
                             </div>
                             <button type="button" onclick="compartirServicioWhatsApp('${s.id}')"
-                                class="text-xs font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 px-2.5 py-1.5 rounded-xl flex items-center gap-1.5 transition active:scale-95"
+                                class="h-8 px-3 text-xs font-semibold text-emerald-400 hover:text-emerald-300 bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/25 rounded-lg flex items-center gap-1 transition active:scale-95"
                                 title="Copiar y enviar resumen del equipo por WhatsApp">
                                 <i class="fab fa-whatsapp text-sm"></i>
                                 <span>Enviar</span>
@@ -3668,24 +3975,24 @@
                         </div>
 
                         <div class="px-4 py-1">
-                            <p id="likesCount_${s.id}" class="text-xs font-semibold text-white tracking-tight">
+                            <p id="likesCount_${s.id}" class="type-meta font-semibold text-white">
                                 ${renderLikesTexto(likesArr)}
                             </p>
                         </div>
 
-                        <div class="px-4 py-1 text-xs leading-relaxed space-y-0.5">
-                            <div>
-                                <span class="font-bold text-white mr-1.5 cursor-pointer">@${handleAutor}</span>
-                                <span class="text-zinc-200">${s.comentarios && s.comentarios.trim() ? s.comentarios.trim() : 'Asignación técnica de cámaras del equipo de Media.'}</span>
+                        <div class="px-4 py-1 type-body space-y-1">
+                            <div class="text-xs sm:text-sm">
+                                <span class="font-semibold text-white mr-2 cursor-pointer">@${handleAutor}</span>
+                                <span class="text-zinc-300">${s.comentarios && s.comentarios.trim() ? s.comentarios.trim() : 'Asignación técnica de cámaras del equipo de Media.'}</span>
                             </div>
-                            <div class="flex items-center space-x-2 text-[10px] text-zinc-500 font-mono pt-0.5">
-                                <span>${fechaFormateada.toUpperCase()}</span>
-                                ${directorAsignado ? `<span>•</span><span>DIRECTOR: ${directorAsignado.toUpperCase()}</span>` : ''}
-                                ${llenadoPor && directorAsignado && llenadoPor.toLowerCase() !== directorAsignado.toLowerCase() ? `<span>•</span><span>LLENÓ: ${llenadoPor.toUpperCase()}</span>` : ''}
+                            <div class="flex items-center flex-wrap gap-2 type-overline text-zinc-500 opacity-75 pt-1 tabular-nums">
+                                <span>${fechaFormateada}</span>
+                                ${directorAsignado ? `<span>•</span><span>Director: ${directorAsignado}</span>` : ''}
+                                ${llenadoPor && directorAsignado && llenadoPor.toLowerCase() !== directorAsignado.toLowerCase() ? `<span>•</span><span>Llenó: ${llenadoPor}</span>` : ''}
                             </div>
                         </div>
 
-                        <div class="px-4 pt-1 pb-3 space-y-2">
+                        <div class="px-4 pt-2 pb-4 space-y-2">
                             ${(Array.isArray(s.comentariosLista) && s.comentariosLista.length > 0) ? `
                             <div class="space-y-1.5 max-h-52 overflow-y-auto pr-1">
                                 ${s.comentariosLista.map(c => {
@@ -3785,16 +4092,16 @@
                     `<button onclick="toggleTagMiembro('${m.id.replace(/'/g, "\\'")}', 'encapacitacion')" class="text-[10px] bg-white/[0.02] text-zinc-500 hover:text-zinc-300 border border-white/[0.06] px-2 py-0.5 rounded-full transition">+ Capacitación</button>`;
 
                 htmlDirectorio += `
-                <div class="bg-[#161822] border border-white/[0.06] p-3.5 rounded-2xl space-y-2.5 flex flex-col justify-between hover:border-white/[0.12] transition">
-                    <div class="flex justify-between items-center">
-                        <span class="font-semibold text-white text-xs sm:text-sm truncate pr-2">${m.id}</span>
+                <div class="glass-cam p-4 rounded-2xl space-y-2 flex flex-col justify-between hover:border-white/[0.14] transition">
+                    <div class="flex justify-between items-center gap-2">
+                        <span class="type-card-title text-white truncate">${m.id}</span>
                         ${userRole === 'admin' ? `
-                            <button onclick="eliminarMiembro('${m.id.replace(/'/g, "\\'")}')" class="text-zinc-400 hover:text-rose-400 p-1 text-xs rounded transition" title="Eliminar miembro">
-                                <i class="fas fa-trash-can"></i>
+                            <button onclick="eliminarMiembro('${m.id.replace(/'/g, "\\'")}')" class="h-8 w-8 flex items-center justify-center text-zinc-500 hover:text-rose-400 rounded-lg hover:bg-white/[0.05] transition flex-shrink-0" title="Eliminar miembro">
+                                <i class="fas fa-trash-can text-xs"></i>
                             </button>
                         ` : ''}
                     </div>
-                    <div class="flex flex-wrap gap-1.5">
+                    <div class="flex flex-wrap gap-2">
                         ${tagDir}
                         ${tagCapacitador}
                         ${tagCam}
